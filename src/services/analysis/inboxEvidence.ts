@@ -99,6 +99,32 @@ function prCommentsAsThreads(pr: PullRequestSummary | undefined): EvidenceThread
   });
 }
 
+function prReviewBodiesAsThreads(pr: PullRequestSummary | undefined): EvidenceThreadInput[] {
+  if (!pr?.reviews?.length) {
+    return [];
+  }
+  return pr.reviews
+    .filter((review) => typeof review.body === 'string' && review.body.trim().length > 0)
+    .map((review) => {
+      const comment: EvidenceThreadInput['comments'][number] = {
+        author: review.author,
+        body: review.body!,
+        createdAt: review.submittedAt,
+      };
+      if (review.url) {
+        comment.url = review.url;
+      }
+      const thread: EvidenceThreadInput = {
+        id: `review:${review.author}:${review.submittedAt}`,
+        comments: [comment],
+      };
+      if (review.url) {
+        thread.url = review.url;
+      }
+      return thread;
+    });
+}
+
 function checksFromPr(pr: PullRequestSummary | undefined): EvidenceCheckInput[] {
   if (!pr?.checkStatus) {
     return [];
@@ -123,7 +149,7 @@ function buildEvidenceInput(
   const pr = item.pr;
   const ticket = item.jiraTask;
   const input: BuildEvidenceInput = {
-    threads: prCommentsAsThreads(pr),
+    threads: [...prCommentsAsThreads(pr), ...prReviewBodiesAsThreads(pr)],
     checks,
   };
 

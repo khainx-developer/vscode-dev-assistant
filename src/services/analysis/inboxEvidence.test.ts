@@ -116,6 +116,64 @@ suite('buildEvidenceFromInboxItem', () => {
     assert.ok(thread!.text.includes('line 88'));
     assert.ok(thread!.text.includes('Why was the retry dropped?'));
   });
+
+  test('reviewSubmissionBodies_foldIntoEvidence_withoutTruncation', () => {
+    const overviewBody = [
+      '## Copilot review',
+      '### Open issues',
+      '- High: null deref in upload.ts',
+      '- Medium: missing test for retry path',
+      '### What changed',
+      'Adds retry around the upload client.',
+    ].join('\n');
+    const bundle = buildEvidenceFromInboxItem(makeItem(makePr({
+      checkStatus: 'SUCCESS',
+      reviews: [
+        {
+          author: 'copilot-pull-request-reviewer',
+          state: 'COMMENTED',
+          submittedAt: '2026-11-28T09:00:00Z',
+          body: overviewBody,
+          url: 'https://github.com/acme/web/pull/42#pullrequestreview-9',
+        },
+        {
+          author: 'dave',
+          state: 'APPROVED',
+          submittedAt: '2026-11-28T09:30:00Z',
+          body: '   ',
+        },
+      ],
+      comments: [{
+        id: 'r1',
+        author: 'carol',
+        body: 'Why was the retry dropped?',
+        createdAt: '2026-11-28T10:00:00Z',
+        url: 'https://github.com/acme/web/pull/42#discussion_r3',
+        path: 'src/upload.ts',
+        line: 88,
+      }],
+    })));
+
+    const commentThread = bundle.items.find((item) => item.id === 'c1');
+    assert.ok(commentThread);
+    assert.ok(commentThread!.text.includes('file src/upload.ts'));
+    assert.ok(commentThread!.text.includes('line 88'));
+    assert.ok(commentThread!.text.includes('Why was the retry dropped?'));
+
+    const reviewThread = bundle.items.find((item) => item.id === 'c2');
+    assert.ok(reviewThread);
+    assert.strictEqual(reviewThread!.kind, 'thread');
+    assert.ok(reviewThread!.text.includes(overviewBody));
+    assert.ok(reviewThread!.text.includes('copilot-pull-request-reviewer:'));
+    assert.strictEqual(
+      bundle.links['c2'],
+      'https://github.com/acme/web/pull/42#pullrequestreview-9',
+    );
+    assert.strictEqual(
+      bundle.items.filter((item) => item.kind === 'thread').length,
+      2,
+    );
+  });
 });
 
 suite('computeInboxItemStateHash', () => {

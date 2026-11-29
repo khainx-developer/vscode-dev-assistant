@@ -72,7 +72,13 @@ function extractHeadSha(source: HeadSource): string | undefined {
   return undefined;
 }
 
-type PullRequestReview = { user: RestUser; state: string; submitted_at: string };
+type PullRequestReview = {
+  user: RestUser;
+  state: string;
+  submitted_at: string;
+  body?: string | null;
+  html_url?: string | null;
+};
 type PullRequestComment = {
   id: number | string;
   user: RestUser;
@@ -473,11 +479,18 @@ function mapPullRequest(
     checkStatus: deriveCheckStatus(checkRuns),
     checkConclusions: checkConclusionsFromRuns(checkRuns),
     unresolvedThreadCount,
-    reviews: (reviews ?? []).map((review) => ({
-      author: review.user?.login ?? '',
-      state: mapReviewState(review.state),
-      submittedAt: review.submitted_at,
-    })),
+    reviews: (reviews ?? []).map((review) => {
+      const mapped: PullRequestSummary['reviews'][number] = {
+        author: review.user?.login ?? '',
+        state: mapReviewState(review.state),
+        submittedAt: review.submitted_at,
+        body: typeof review.body === 'string' ? review.body : '',
+      };
+      if (typeof review.html_url === 'string' && review.html_url.trim()) {
+        mapped.url = review.html_url.trim();
+      }
+      return mapped;
+    }),
     comments: (comments ?? []).map((comment) => {
       const mapped: PullRequestSummary['comments'][number] = {
         id: String(comment.id),
