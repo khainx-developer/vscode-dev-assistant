@@ -23,6 +23,8 @@ export interface ReviewSummary {
   author: string;
   state: 'APPROVED' | 'CHANGES_REQUESTED' | 'COMMENTED' | 'PENDING';
   submittedAt: string;
+  body?: string;
+  url?: string;
 }
 
 export interface CommentSummary {

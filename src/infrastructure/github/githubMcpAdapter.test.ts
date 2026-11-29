@@ -423,7 +423,13 @@ suite('GithubMcpAdapter', () => {
             return toolResult({ mergeable: true });
           }
           if (typedArgs.method === 'get_reviews') {
-            return toolResult([{ user: { login: 'dave' }, state: 'APPROVED', submitted_at: '2026-01-02T01:00:00Z' }]);
+            return toolResult([{
+              user: { login: 'dave' },
+              state: 'APPROVED',
+              submitted_at: '2026-01-02T01:00:00Z',
+              body: '## Open issues\n- High: fix null check in upload.ts',
+              html_url: 'https://github.com/acme/widgets/pull/1#pullrequestreview-1',
+            }]);
           }
           if (typedArgs.method === 'get_comments') {
             return toolResult([{ id: 10, user: { login: 'erin' }, body: 'Looks good to me', created_at: '2026-01-02T02:00:00Z', html_url: 'https://github.com/acme/widgets/pull/1#issuecomment-10' }]);
@@ -458,7 +464,13 @@ suite('GithubMcpAdapter', () => {
     assert.strictEqual(result[0].checkStatus, 'SUCCESS');
     assert.deepStrictEqual(result[0].checkConclusions, { build: 'success' });
     assert.strictEqual(result[0].unresolvedThreadCount, 0);
-    assert.deepStrictEqual(result[0].reviews, [{ author: 'dave', state: 'APPROVED', submittedAt: '2026-01-02T01:00:00Z' }]);
+    assert.deepStrictEqual(result[0].reviews, [{
+      author: 'dave',
+      state: 'APPROVED',
+      submittedAt: '2026-01-02T01:00:00Z',
+      body: '## Open issues\n- High: fix null check in upload.ts',
+      url: 'https://github.com/acme/widgets/pull/1#pullrequestreview-1',
+    }]);
     assert.strictEqual(result[0].comments[0].author, 'erin');
     assert.deepStrictEqual(result[0].requestedReviewers, ['bob']);
     assert.strictEqual(result[1].number, 2);
@@ -615,6 +627,108 @@ suite('GithubMcpAdapter', () => {
 
     assert.deepStrictEqual(commentPages, [1]);
     assert.deepStrictEqual(result[0].comments, []);
+  });
+
+  test('fetchOpenPullRequests_preservesReviewBodies_andStillMergesComments', async () => {
+    const repo = { owner: 'comment-pages', repo: 'review-body' };
+    const overviewBody = [
+      '## Copilot review',
+      '### Open issues',
+      '- High: null deref in upload.ts',
+      '- Medium: missing test for retry',
+    ].join('\n');
+    const { service } = makeConnectionService({
+      callTool: async (_serverId, name, args) => {
+        if (name === 'list_pull_requests') {
+          return toolResult([makeListedPullRequest(repo.owner, repo.repo, 210)]);
+        }
+        if (name === 'pull_request_read') {
+          const typedArgs = args as Record<string, unknown>;
+          if (typedArgs.method === 'get') return toolResult({ mergeable: true });
+          if (typedArgs.method === 'get_reviews') {
+            return toolResult([
+              {
+                user: { login: 'copilot-pull-request-reviewer' },
+                state: 'COMMENTED',
+                submitted_at: '2026-01-02T01:00:00Z',
+                body: overviewBody,
+                html_url: `https://github.com/${repo.owner}/${repo.repo}/pull/210#pullrequestreview-9`,
+              },
+              {
+                user: { login: 'dave' },
+                state: 'APPROVED',
+                submitted_at: '2026-01-02T01:30:00Z',
+                body: '',
+              },
+            ]);
+          }
+          if (typedArgs.method === 'get_comments') {
+            return toolResult([{
+              id: 22,
+              user: { login: 'me' },
+              body: 'Conversation reply',
+              created_at: '2026-01-02T02:00:00Z',
+              html_url: `https://github.com/${repo.owner}/${repo.repo}/pull/210#issuecomment-22`,
+            }]);
+          }
+          if (typedArgs.method === 'get_review_comments') {
+            return toolResult(makeReviewThreadsPage([{
+              author: 'alice',
+              body: 'Inline nit',
+              created_at: '2026-01-02T02:30:00Z',
+              html_url: `https://github.com/${repo.owner}/${repo.repo}/pull/210#discussion_r11`,
+              path: 'src/upload.ts',
+              line: 40,
+            }]));
+          }
+          return toolResult([]);
+        }
+        throw new Error(`unexpected tool call: ${name}`);
+      },
+    });
+
+    const result = await GithubMcpAdapter.fetchOpenPullRequests(service, repo, SESSION);
+
+    assert.deepStrictEqual(result[0].reviews, [
+      {
+        author: 'copilot-pull-request-reviewer',
+        state: 'COMMENTED',
+        submittedAt: '2026-01-02T01:00:00Z',
+        body: overviewBody,
+        url: `https://github.com/${repo.owner}/${repo.repo}/pull/210#pullrequestreview-9`,
+      },
+      {
+        author: 'dave',
+        state: 'APPROVED',
+        submittedAt: '2026-01-02T01:30:00Z',
+        body: '',
+      },
+    ]);
+    assert.deepStrictEqual(
+      result[0].comments.map((comment) => ({
+        id: comment.id,
+        author: comment.author,
+        body: comment.body,
+        path: comment.path,
+        line: comment.line,
+      })),
+      [
+        {
+          id: '22',
+          author: 'me',
+          body: 'Conversation reply',
+          path: undefined,
+          line: undefined,
+        },
+        {
+          id: `https://github.com/${repo.owner}/${repo.repo}/pull/210#discussion_r11`,
+          author: 'alice',
+          body: 'Inline nit',
+          path: 'src/upload.ts',
+          line: 40,
+        },
+      ],
+    );
   });
 
   test('fetchOpenPullRequests_mergesConversationAndInlineReviewComments', async () => {
