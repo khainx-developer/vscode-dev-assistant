@@ -132,7 +132,7 @@ Each step is independently shippable because the bundles are separate entry poin
 | Assumption | Result |
 |---|---|
 | `src/shared/messages.ts` covers all webview traffic | **Yes.** `WebviewCommand` (session plus `nav.*`) and `HostEvent` include every message the sidebar and dashboard send or handle today, including `github.addResult`, `jira.connectionResult`, `jira.currentUserResult`, `jira.teamMemberResult`, `jira.queryResult` and `jira.updateQueryResult`. No gap to close before typing the bridge. |
-| Type imports are safe for a DOM-targeted tsconfig | **Yes.** `messages.ts` and `reasonLabels.ts` only use `import type` from other service files, and none of the files in that chain import `vscode` (only a test file does). A webview tsconfig can include them without `@types/vscode`. Re-check this if a new type import pulls in `vscode`. |
+| Type imports are safe for a DOM-targeted tsconfig | **Yes, with `types: ["node","vscode"]`.** `messages.ts` pulls in `lastSeenStore.ts` (`import * as vscode`) and `stateHash.ts` (`crypto`) even through `import type`; the webview tsconfig must include those Node/VS Code types. Re-check if the import chain changes. |
 | Test runner | **Mocha via `@vscode/test-cli`.** `npm test` runs compiled `out/**/*.test.js` inside the VS Code host (Node, no DOM). The `@types/jest` devDependency is unused (`tsconfig` has `types: ["node", "mocha"]`). jsdom component tests cannot run there. |
 | Host `tsconfig` | `include: src/**/*.ts`, `lib: ["ES2022"]`, no DOM, no JSX. Webview `.ts` and `.tsx` files would be type-checked without DOM types, so the webview folder must be excluded from it. |
 | Lint | `eslint src --ext ts` does not lint `.tsx`. |

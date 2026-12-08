@@ -8,6 +8,7 @@ out/**
 .eslintrc.json
 esbuild.js
 scripts/**
+.test-webview/**
 tsconfig.json
 package-lock.json
 **/*.map

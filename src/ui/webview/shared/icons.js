@@ -1,1 +1,0 @@
-export { ICON_PATHS, icon } from './icons.ts';

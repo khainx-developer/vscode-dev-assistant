@@ -12,6 +12,6 @@ description: Add a new text utility (e.g. encode/decode/format/hash) to DevMate 
 3. Declare the command in `package.json` → `contributes.commands` (and `menus` if it belongs in the
    editor context menu).
 4. For the Tools tab add a `ToolDefinition` to `src/services/toolRegistry.ts`, using an icon id that
-   exists in `src/ui/webview/shared/icons.js` (add the icon there if needed).
+   exists in `src/ui/webview/shared/icons.ts` (add the icon there if needed).
 5. Mention it in `README.md` tools list and add a `CHANGELOG.md` entry.
 6. Run compile, lint and tests.

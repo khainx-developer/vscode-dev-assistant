@@ -43,8 +43,6 @@ export const ICON_PATHS: Record<string, string> = {
   hash: '<path d="M8 4v16M16 4v16M5 9h14M5 15h14"/>',
 };
 
-export function icon(name: string, size = ''): string {
-  const path = ICON_PATHS[name] ?? ICON_PATHS.circle;
-  const sizeClass = size ? ` ${size}` : '';
-  return `<span class="icon${sizeClass}" aria-hidden="true"><svg viewBox="0 0 24 24">${path}</svg></span>`;
+export function iconPath(name: string): string {
+  return ICON_PATHS[name] ?? ICON_PATHS.circle;
 }

@@ -490,6 +490,8 @@
     "watch": "node esbuild.js --watch",
     "compile": "tsc -p ./ --noEmit && tsc -p src/ui/webview/tsconfig.json --noEmit",
     "lint": "eslint src --ext ts,tsx",
+    "test:webview": "node scripts/testWebview.js",
+    "prebuild": "npm run compile && npm run test:webview",
     "size:webview": "node scripts/webviewSize.js",
     "package": "npm run build && npm run size:webview && vsce package",
     "pretest": "tsc -p ./",
@@ -500,8 +502,10 @@
     "js-yaml": "^4.3.2"
   },
   "devDependencies": {
+    "@testing-library/preact": "^3.2.6",
     "@types/jest": "^30.0.0",
     "@types/js-yaml": "^4.0.9",
+    "@types/jsdom": "^21.1.7",
     "@types/node": "^20.14.0",
     "@types/vscode": "^1.90.0",
     "@typescript-eslint/eslint-plugin": "^6.15.0",
@@ -511,6 +515,7 @@
     "@vscode/vsce": "^4.1.0",
     "esbuild": "^0.28.2",
     "eslint": "^8.57.0",
+    "jsdom": "^25.0.1",
     "preact": "^11.3.0",
     "typescript": "^5.5.2"
   },

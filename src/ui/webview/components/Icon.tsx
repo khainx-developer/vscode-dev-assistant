@@ -1,4 +1,4 @@
-import { ICON_PATHS } from '../shared/icons';
+import { iconPath } from '../shared/icons';
 
 export interface IconProps {
   name: string;
@@ -6,7 +6,7 @@ export interface IconProps {
 }
 
 export function Icon({ name, size = 'sm' }: IconProps) {
-  const path = ICON_PATHS[name] ?? ICON_PATHS.circle;
+  const path = iconPath(name);
   const sizeClass = size ? ` ${size}` : '';
   return (
     <span class={`icon${sizeClass}`} aria-hidden="true">

@@ -67,6 +67,46 @@
           }
         ]
       }
+    },
+    {
+      "files": ["src/ui/webview/components/ProgressBar.tsx"],
+      "rules": {
+        "no-restricted-syntax": [
+          "error",
+          {
+            "selector": "MemberExpression[property.name='innerHTML']",
+            "message": "innerHTML assignment is not allowed in webviews."
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/ui/webview/testing/**/*.{ts,tsx}",
+        "**/*.dom.test.tsx"
+      ],
+      "env": {
+        "node": true
+      },
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    },
+    {
+      "files": ["src/ui/webview/components/Markdown.tsx"],
+      "rules": {
+        "no-restricted-syntax": [
+          "error",
+          {
+            "selector": "JSXAttribute[name.name='style']",
+            "message": "Inline style props are not allowed in webviews."
+          },
+          {
+            "selector": "MemberExpression[property.name='innerHTML']",
+            "message": "innerHTML assignment is not allowed in webviews."
+          }
+        ]
+      }
     }
   ]
 }

@@ -21,10 +21,14 @@ src/
     webview/
       html.ts           HTML shell + strict CSP for every webview
       router.ts         routes webview commands to navigation or the session
-      shared/           tokens.css, components.css, icons, DOM helpers, item renderers
-      dashboard/        Daily Tasks dashboard (main.js + dashboard.css)
-      sidebar/          Home / Tools / Setup (main.js + sidebar.css)
-      tool/             single text tool (main.js + tool.css)
+      shared/           store, time, markdown, icons (pure TS)
+      runtime/          bridge, hooks, BridgeContext (DOM only)
+      components/       reusable presentational JSX
+      items/            card and row renderers (AttentionItem, CompactItem, …)
+      testing/          jsdom test harness (Node only)
+      dashboard/        Daily Tasks dashboard (main.tsx + dashboard.css)
+      sidebar/          Home / Tools / Setup (main.tsx + sidebar.css)
+      tool/             single text tool (main.tsx + tool.css)
   services/             business/domain logic
     attention/          inbox builder, comment attention, reason labels, snooze, notification planner
     github/ jira/       view controllers, attention engine, Jira↔PR link matcher
@@ -64,7 +68,7 @@ checks that the session still drives sign-in and Jira connect/disconnect through
   entries, add it to `src/ui/commands/index.ts`, and declare the command in `package.json`
   (`contributes.commands`, and optionally the context menu). For the Tools tab, add a
   `ToolDefinition` to `src/services/toolRegistry.ts` with an icon id from
-  `src/ui/webview/shared/icons.js`.
+  `src/ui/webview/shared/icons.ts`.
 - **A webview message:** add it to `src/shared/messages.ts`, handle it in
   `DashboardSession.handleCommand` (or `AiCoordinator.handleCommand`), and post it from the
   webview with `post({ command: … })`.
@@ -86,7 +90,16 @@ Checks:
 npm run compile   # type-check
 npm run lint
 npx tsc -p ./ && npm test   # unit tests run inside a VS Code test host
+npm run test:webview        # jsdom component tests (*.dom.test.tsx)
+npm run size:webview        # gzip size gate on dist/webview/*.js
 ```
+
+### Adding webview UI
+
+Webview bundles are Preact apps in `src/ui/webview/<bundle>/main.tsx`. Use `runtime/bridge.ts`
+(`sessionBridge` or `createBridge`) for host messages, a reducer in `<bundle>/state.ts` for host
+pushes, and presentational pieces under `components/` and `items/`. DOM tests live in
+`*.dom.test.tsx` and run via `npm run test:webview` before every build.
 
 ## Building a .vsix
 

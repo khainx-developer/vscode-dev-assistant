@@ -39,8 +39,8 @@ const extensionBuild = {
  */
 const webviewBuild = {
   entryPoints: {
-    dashboard: 'src/ui/webview/dashboard/main.js',
-    sidebar: 'src/ui/webview/sidebar/main.js',
+    dashboard: 'src/ui/webview/dashboard/main.tsx',
+    sidebar: 'src/ui/webview/sidebar/main.tsx',
     tool: 'src/ui/webview/tool/main.tsx',
   },
   bundle: true,

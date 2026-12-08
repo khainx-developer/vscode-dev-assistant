@@ -11,5 +11,5 @@ description: Add a new reason an item appears in the DevMate attention inbox (e.
 3. Decide priority/ordering and whether it should trigger a native notification
    (`notificationPlanner.ts`) or be affected by snooze/working hours.
 4. Extend tests: `attentionInboxBuilder.test.ts` (+ `notificationPlanner.test.ts` if relevant).
-5. Check the card renderers in `ui/webview/shared/` display it correctly in light and dark themes.
+5. Check the card renderers in `ui/webview/items/` display it correctly in light and dark themes.
 6. CHANGELOG entry; run compile, lint, tests.

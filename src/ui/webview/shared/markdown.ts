@@ -1,20 +1,25 @@
-// Minimal, safe Markdown renderer for AI output: headings, bold/italic, inline code, bullet and
-// numbered lists, paragraphs. Input is escaped first, so model output can never inject markup.
-import { esc } from './dom.js';
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
-function inline(text) {
-  return esc(text)
+function inline(text: string): string {
+  return escapeHtml(text)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
     .replace(/(^|[\s(])_([^_\s][^_]*)_/g, '$1<em>$2</em>');
 }
 
-export function renderMarkdown(source) {
+export function renderMarkdown(source: unknown): string {
   const lines = String(source || '').replace(/\r\n/g, '\n').split('\n');
-  const html = [];
-  let list = null;
-  let paragraph = [];
+  const html: string[] = [];
+  let list: 'ul' | 'ol' | null = null;
+  let paragraph: string[] = [];
 
   const flushParagraph = () => {
     if (paragraph.length) html.push(`<p>${paragraph.map(inline).join('<br/>')}</p>`);
@@ -51,7 +56,7 @@ export function renderMarkdown(source) {
         html.push(`<${kind}>`);
         list = kind;
       }
-      html.push(`<li>${inline((bullet || numbered)[1])}</li>`);
+      html.push(`<li>${inline((bullet || numbered)![1])}</li>`);
     } else {
       closeList();
       paragraph.push(line.trim());
