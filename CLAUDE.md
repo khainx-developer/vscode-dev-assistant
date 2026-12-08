@@ -18,6 +18,12 @@ Run compile + lint + tests before calling work done.
 → `services/` (pure domain logic) → `infrastructure/` (MCP, stores, AI clients). `shared/` holds
 types and webview message contracts. Details: `.claude/rules/architecture.md`.
 
+## Webviews (`src/ui/webview`)
+- Preact + TSX; dual type-check via `npm run compile` (host `tsc` + `src/ui/webview/tsconfig.json`).
+- DOM/component tests: `npm run test:webview` (`*.dom.test.tsx`, `scripts/testWebview.js`); `prebuild` runs compile then test:webview.
+- Bundle budget: `npm run size:webview` (each of tool/dashboard/sidebar ≤ baseline gzip + 10 KB).
+- Recipes, layout, and gates: @CONTRIBUTING.md (adding webview UI).
+
 ## Hard rules
 - **Auth is protected code.** Do not alter OAuth/loopback flow, token storage keys, MCP server ids or
   headers (`.mcp.json`, `infrastructure/mcp/*`, `infrastructure/github/auth.ts`, `githubMcpAdapter.ts`,

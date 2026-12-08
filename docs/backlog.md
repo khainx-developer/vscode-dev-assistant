@@ -1,7 +1,7 @@
 # Backlog
 
 Single ordered list of work to do. Product rules and scope live in
-[roadmap.md](roadmap.md). Last reviewed 2026-11-28 against **v0.5.0**.
+[roadmap.md](roadmap.md). Last reviewed 2026-12-08 against **v0.5.1**.
 
 Shipped in v0.4.0: Flagged/Impediment blockers, branch ticket key in the status bar,
 working-hours auto-pause, Run Tool…, @mention inbox wiring, acceptance criteria on
@@ -11,8 +11,11 @@ Shipped in v0.5.0: AI Action Center Phases 1 to 3 (Analyze, automatic analysis,
 progress tracking, Next actions, CI log analysis). AI needs a backend turned on and a
 model chosen; there is no default model.
 
-Open work, in order: **1. AI Action Center (live validation)**, **2. Webview UI migration (full migration)**,
-**3. Later**, **4. Housekeeping**. Findings from past spikes are at the bottom.
+Shipped in v0.5.1: Webview UI migration — sidebar, dashboard and tool panels rebuilt on
+Preact + TypeScript (#26).
+
+Open work, in order: **1. AI Action Center (live validation)**, **2. Later**,
+**3. Housekeeping**. Findings from past spikes are at the bottom.
 
 ## 1. AI Action Center
 
@@ -83,27 +86,14 @@ in the cache entry next to the `Analysis`, return it unchanged on a cache hit, a
 the cache key to `v3`. Add a test that a cache hit returns the same handoff prompt, link
 and `analyzedAt` as the first result.
 
-Build Phase 0 and 1 on the existing plain-JS webview. The card UI change is small
-(`items.js`), so it does not wait for the migration below.
-
-## 2. Webview UI migration
-
-**Decision (2026-12-08, product owner):** full migration — Preact + JSX + TypeScript
-for tool, dashboard / Action Center and sidebar. See the **Product decision** in
-[webview-migration.md](webview-migration.md). About 6–8 days total; phased tool →
-dashboard → sidebar with compile, lint and test green after each phase.
-
-AI Action Center Phase 3 is done. Card UI is not painful to extend yet, but upcoming
-UI-heavy webview work is planned; bundle budget ≤10 KB gzipped per bundle.
-
-## 3. Later, only if needed
+## 2. Later, only if needed
 
 - **Inbox filters**: by repo, priority, PR vs ticket.
 - **Custom attention rules**: ignore drafts, ignore or boost by label,
   configurable stale threshold (fixed at 3 days today), per-label opt-out for
   `jira-no-pr` (needs the `labels` field).
 
-## 4. Housekeeping
+## 3. Housekeeping
 
 - Remove the unused `@types/jest` devDependency (tests use mocha; `tsconfig` has
   `types: ["node", "mocha"]`).

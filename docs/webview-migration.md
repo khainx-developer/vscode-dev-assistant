@@ -2,7 +2,7 @@
 
 Proposal moved out of [backlog.md](backlog.md). Tracking and priority live in [backlog.md](backlog.md).
 
-Status: **approved — full migration in progress** (2026-12-08, product owner). Original proposal: 2026-11-15. Scope: `src/ui/webview/**`, `esbuild.js`, a new webview `tsconfig`.
+Status: **done — shipped in v0.5.1 (#26)** (2026-12-08, product owner). Original proposal: 2026-11-15. Scope: `src/ui/webview/**`, `esbuild.js`, a new webview `tsconfig`.
 
 ### Product decision (2026-12-08)
 
