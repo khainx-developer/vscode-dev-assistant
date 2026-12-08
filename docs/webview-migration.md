@@ -1,8 +1,16 @@
 # Webview UI migration
 
-Proposal moved out of [backlog.md](backlog.md). Status and priority live there.
+Proposal moved out of [backlog.md](backlog.md). Tracking and priority live in [backlog.md](backlog.md).
 
-Status: **proposed**. Date: 2026-11-15. Scope: `src/ui/webview/**`, `esbuild.js`, a new webview `tsconfig`.
+Status: **approved — full migration in progress** (2026-12-08, product owner). Original proposal: 2026-11-15. Scope: `src/ui/webview/**`, `esbuild.js`, a new webview `tsconfig`.
+
+### Product decision (2026-12-08)
+
+- **Path:** Full migration — Preact + JSX + TypeScript for all three webview bundles (tool, dashboard / Action Center, sidebar). Not pilot-only; not deferred.
+- **Decider:** Product owner.
+- **Rationale:** AI Action Center Phase 3 is complete; upcoming UI-heavy webview features are planned (details TBD); matches the recommended approach in this document.
+- **Delivery:** Phased within the story — tool → dashboard → sidebar; each phase keeps compile, lint and test green. Dual-stack (`.js` + `.tsx`) only between phases during this story; all bundles are TSX before the story is complete.
+- **Bundle budget:** ≤10 KB gzipped growth per bundle with Preact.
 
 ## Context
 
