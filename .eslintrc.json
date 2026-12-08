@@ -3,7 +3,10 @@
   "parser": "@typescript-eslint/parser",
   "parserOptions": {
     "ecmaVersion": 2022,
-    "sourceType": "module"
+    "sourceType": "module",
+    "ecmaFeatures": {
+      "jsx": true
+    }
   },
   "plugins": ["@typescript-eslint"],
   "extends": ["eslint:recommended", "plugin:@typescript-eslint/recommended"],
@@ -11,5 +14,59 @@
     "@typescript-eslint/no-unused-vars": "warn",
     "@typescript-eslint/no-explicit-any": "off"
   },
-  "ignorePatterns": ["out", "dist", "**/*.d.ts"]
+  "ignorePatterns": ["out", "dist", "**/*.d.ts"],
+  "overrides": [
+    {
+      "files": ["src/ui/webview/**/*.{ts,tsx}"],
+      "excludedFiles": [
+        "src/ui/webview/html.ts",
+        "src/ui/webview/router.ts",
+        "src/ui/webview/nonce.ts",
+        "**/*.test.ts"
+      ],
+      "env": {
+        "browser": true
+      },
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": ["vscode", "crypto", "preact/compat"],
+            "patterns": ["node:*", "**/infrastructure/**"]
+          }
+        ],
+        "no-restricted-syntax": [
+          "error",
+          {
+            "selector": "JSXAttribute[name.name='style']",
+            "message": "Inline style props are not allowed in webviews."
+          },
+          {
+            "selector": "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+            "message": "dangerouslySetInnerHTML is restricted; use per-file eslint exceptions."
+          },
+          {
+            "selector": "MemberExpression[property.name='innerHTML']",
+            "message": "innerHTML assignment is not allowed in webviews."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/ui/webview/components/Icon.tsx"],
+      "rules": {
+        "no-restricted-syntax": [
+          "error",
+          {
+            "selector": "JSXAttribute[name.name='style']",
+            "message": "Inline style props are not allowed in webviews."
+          },
+          {
+            "selector": "MemberExpression[property.name='innerHTML']",
+            "message": "innerHTML assignment is not allowed in webviews."
+          }
+        ]
+      }
+    }
+  ]
 }

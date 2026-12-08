@@ -488,9 +488,10 @@
     "vscode:prepublish": "npm run build",
     "build": "node esbuild.js --production",
     "watch": "node esbuild.js --watch",
-    "compile": "tsc -p ./ --noEmit",
-    "lint": "eslint src --ext ts",
-    "package": "npm run build && vsce package",
+    "compile": "tsc -p ./ --noEmit && tsc -p src/ui/webview/tsconfig.json --noEmit",
+    "lint": "eslint src --ext ts,tsx",
+    "size:webview": "node scripts/webviewSize.js",
+    "package": "npm run build && npm run size:webview && vsce package",
     "pretest": "tsc -p ./",
     "test": "vscode-test"
   },
@@ -510,6 +511,7 @@
     "@vscode/vsce": "^4.1.0",
     "esbuild": "^0.28.2",
     "eslint": "^8.57.0",
+    "preact": "^11.3.0",
     "typescript": "^5.5.2"
   },
   "allowScripts": {

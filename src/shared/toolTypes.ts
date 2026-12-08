@@ -9,7 +9,7 @@ export interface ToolDefinition {
   id: string;
   title: string;
   description: string;
-  /** Glyph id from the webview icon set (`src/ui/webview/shared/icons.js`). */
+  /** Glyph id from the webview icon set (`src/ui/webview/shared/icons.ts`). */
   icon: string;
   category: ToolCategory;
   tags: string[];

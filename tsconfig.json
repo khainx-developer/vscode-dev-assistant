@@ -15,5 +15,5 @@
     "skipLibCheck": true
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", ".vscode-test"]
+  "exclude": ["node_modules", ".vscode-test", "src/ui/webview/runtime/**", "src/ui/webview/testing/**"]
 }
