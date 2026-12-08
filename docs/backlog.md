@@ -11,7 +11,7 @@ Shipped in v0.5.0: AI Action Center Phases 1 to 3 (Analyze, automatic analysis,
 progress tracking, Next actions, CI log analysis). AI needs a backend turned on and a
 model chosen; there is no default model.
 
-Open work, in order: **1. AI Action Center (live validation)**, **2. Webview UI migration (decision)**,
+Open work, in order: **1. AI Action Center (live validation)**, **2. Webview UI migration (full migration)**,
 **3. Later**, **4. Housekeeping**. Findings from past spikes are at the bottom.
 
 ## 1. AI Action Center
@@ -86,15 +86,15 @@ and `analyzedAt` as the first result.
 Build Phase 0 and 1 on the existing plain-JS webview. The card UI change is small
 (`items.js`), so it does not wait for the migration below.
 
-## 2. Decision needed: Webview UI migration
+## 2. Webview UI migration
 
-Preact + JSX + TypeScript, about 6-8 days, pilot about 1 day. Status: proposed,
-2026-11-15. Proposal: [webview-migration.md](webview-migration.md).
+**Decision (2026-12-08, product owner):** full migration — Preact + JSX + TypeScript
+for tool, dashboard / Action Center and sidebar. See the **Product decision** in
+[webview-migration.md](webview-migration.md). About 6–8 days total; phased tool →
+dashboard → sidebar with compile, lint and test green after each phase.
 
-Recommendation: do the 1-day pilot (tool panel) before any UI-heavy work. The AI
-Action Center adds one new card section, which is not UI-heavy, so defer the
-migration until Action Center Phase 3 (the Action Center view) unless the card UI
-gets painful to extend.
+AI Action Center Phase 3 is done. Card UI is not painful to extend yet, but upcoming
+UI-heavy webview work is planned; bundle budget ≤10 KB gzipped per bundle.
 
 ## 3. Later, only if needed
 

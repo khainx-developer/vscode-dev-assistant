@@ -1,8 +1,16 @@
 # Webview UI migration
 
-Proposal moved out of [backlog.md](backlog.md). Status and priority live there.
+Proposal moved out of [backlog.md](backlog.md). Tracking and priority live in [backlog.md](backlog.md).
 
-Status: **proposed**. Date: 2026-11-15. Scope: `src/ui/webview/**`, `esbuild.js`, a new webview `tsconfig`.
+Status: **approved — full migration in progress** (2026-12-08, product owner). Original proposal: 2026-11-15. Scope: `src/ui/webview/**`, `esbuild.js`, a new webview `tsconfig`.
+
+### Product decision (2026-12-08)
+
+- **Path:** Full migration — Preact + JSX + TypeScript for all three webview bundles (tool, dashboard / Action Center, sidebar). Not pilot-only; not deferred.
+- **Decider:** Product owner.
+- **Rationale:** AI Action Center Phase 3 is complete; upcoming UI-heavy webview features are planned (details TBD); matches the recommended approach in this document.
+- **Delivery:** Phased within the story — tool → dashboard → sidebar; each phase keeps compile, lint and test green. Dual-stack (`.js` + `.tsx`) only between phases during this story; all bundles are TSX before the story is complete.
+- **Bundle budget:** ≤10 KB gzipped growth per bundle with Preact.
 
 ## Context
 
@@ -124,7 +132,7 @@ Each step is independently shippable because the bundles are separate entry poin
 | Assumption | Result |
 |---|---|
 | `src/shared/messages.ts` covers all webview traffic | **Yes.** `WebviewCommand` (session plus `nav.*`) and `HostEvent` include every message the sidebar and dashboard send or handle today, including `github.addResult`, `jira.connectionResult`, `jira.currentUserResult`, `jira.teamMemberResult`, `jira.queryResult` and `jira.updateQueryResult`. No gap to close before typing the bridge. |
-| Type imports are safe for a DOM-targeted tsconfig | **Yes.** `messages.ts` and `reasonLabels.ts` only use `import type` from other service files, and none of the files in that chain import `vscode` (only a test file does). A webview tsconfig can include them without `@types/vscode`. Re-check this if a new type import pulls in `vscode`. |
+| Type imports are safe for a DOM-targeted tsconfig | **Yes, with `types: ["node","vscode"]`.** `messages.ts` pulls in `lastSeenStore.ts` (`import * as vscode`) and `stateHash.ts` (`crypto`) even through `import type`; the webview tsconfig must include those Node/VS Code types. Re-check if the import chain changes. |
 | Test runner | **Mocha via `@vscode/test-cli`.** `npm test` runs compiled `out/**/*.test.js` inside the VS Code host (Node, no DOM). The `@types/jest` devDependency is unused (`tsconfig` has `types: ["node", "mocha"]`). jsdom component tests cannot run there. |
 | Host `tsconfig` | `include: src/**/*.ts`, `lib: ["ES2022"]`, no DOM, no JSX. Webview `.ts` and `.tsx` files would be type-checked without DOM types, so the webview folder must be excluded from it. |
 | Lint | `eslint src --ext ts` does not lint `.tsx`. |
