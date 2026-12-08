@@ -3,7 +3,6 @@ import type { GitHubViewState } from '../../shared/githubTypes';
 import type { JiraTask, JiraViewState } from '../../shared/jiraTypes';
 import type { StandupSnapshot } from './prompts';
 
-/** Collect the curated inputs for a standup: my PRs, teammates' PRs I'm involved in, my tickets. */
 export function buildStandupSnapshot(
   github: GitHubViewState | null,
   jira: JiraViewState | null,

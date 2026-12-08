@@ -8,10 +8,6 @@ export function base64Decode(text: string): string {
 
 const BASE64_ALPHABET = /^[A-Za-z0-9+/]*={0,2}$/;
 
-/**
- * Decode a Base64URL (or plain Base64) string.
- * Accepts `-`/`_` or `+/`, with or without `=` padding — common when pasting JWTs.
- */
 export function base64UrlDecode(text: string): string {
   let padded = text.replace(/-/g, '+').replace(/_/g, '/');
   if (!BASE64_ALPHABET.test(padded)) {

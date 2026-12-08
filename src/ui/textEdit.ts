@@ -1,9 +1,5 @@
 import * as vscode from 'vscode';
 
-/**
- * Applies `transform` to every non-empty selection in the active editor.
- * If there is no selection (or it's empty), applies it to the whole line under the cursor.
- */
 export async function transformSelections(
   editor: vscode.TextEditor,
   transform: (text: string) => string

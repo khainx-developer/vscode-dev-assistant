@@ -22,7 +22,6 @@ export interface TrackActionsInput {
   identity: ActionTrackerIdentity;
 }
 
-/** Evidence ids encoded in an actionKey (`kind:id1,id2`). */
 export function evidenceIdsFromActionKey(actionKey: string): string[] {
   const idx = actionKey.indexOf(':');
   if (idx < 0) return [];
@@ -30,7 +29,6 @@ export function evidenceIdsFromActionKey(actionKey: string): string[] {
   return rest ? rest.split(',').filter(Boolean) : [];
 }
 
-/** Check run names from `check:<name>` evidence ids in an actionKey. */
 export function checkNamesFromActionKey(actionKey: string): string[] {
   return [...new Set(
     evidenceIdsFromActionKey(actionKey)
@@ -96,7 +94,6 @@ function allNamedChecksSucceeded(
   item: AttentionInboxItem,
 ): boolean {
   const names = checkNamesFromActionKey(action.actionKey);
-  // No check:<name> evidence → cannot auto-complete; stays open (manual done only).
   if (names.length === 0) {
     return false;
   }
@@ -137,10 +134,6 @@ function codeChangeDone(item: AttentionInboxItem, snapshot: AnalysisStateSnapsho
   return snapshot.reviewState === 'changes_requested' && reviewState !== 'changes_requested';
 }
 
-/**
- * Overlay manual done marks onto engine statuses. Marks for unknown actionKeys are ignored.
- * Dropped actions stay dropped.
- */
 export function applyManualDoneMarks(
   statuses: Record<string, ActionTrackStatus>,
   manualDoneActionKeys: ReadonlySet<string>,
@@ -155,10 +148,6 @@ export function applyManualDoneMarks(
   return next;
 }
 
-/**
- * Per-action progress from the analysed snapshot vs the current inbox item.
- * Manual marks are applied separately via applyManualDoneMarks.
- */
 export function trackActions(input: TrackActionsInput): Record<string, ActionTrackStatus> {
   const result: Record<string, ActionTrackStatus> = {};
   if (itemIsClosedOrMerged(input.item)) {

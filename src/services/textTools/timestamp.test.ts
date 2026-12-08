@@ -2,7 +2,7 @@ import * as assert from 'assert';
 import { currentUnixTimestamp, describeTimestamp, unixTimestampToIso } from './timestamp';
 
 const LOCAL = 'Asia/Ho_Chi_Minh';
-const NOW = Date.UTC(2026, 10, 17, 10, 0, 0); // 2026-11-17T10:00:00.000Z
+const NOW = Date.UTC(2026, 10, 17, 10, 0, 0);
 
 suite('unixTimestampToIso', () => {
   test('seconds_convertsToIso', () => {
@@ -74,14 +74,12 @@ suite('describeTimestamp', () => {
   });
 
   test('convert_dst_americaNewYork_januaryIsMinus5', () => {
-    // 2026-01-15T12:00:00Z → America/New_York is EST (UTC-5)
     const jan = String(Math.floor(Date.UTC(2026, 0, 15, 12, 0, 0) / 1000));
     const out = describeTimestamp(`${jan} in America/New_York`, 'convert', NOW, LOCAL);
     assert.ok(out.includes('-05:00  America/New_York'));
   });
 
   test('convert_dst_americaNewYork_julyIsMinus4', () => {
-    // 2026-07-15T12:00:00Z → America/New_York is EDT (UTC-4)
     const jul = String(Math.floor(Date.UTC(2026, 6, 15, 12, 0, 0) / 1000));
     const out = describeTimestamp(`${jul} in America/New_York`, 'convert', NOW, LOCAL);
     assert.ok(out.includes('-04:00  America/New_York'));

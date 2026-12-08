@@ -8,7 +8,6 @@ export const SNOOZE_OPTIONS: ReadonlyArray<{ id: SnoozeOption; label: string }> 
   { id: 'tomorrow', label: 'Until tomorrow morning' },
 ];
 
-/** Snooze key -> epoch ms when the snooze expires. */
 export type SnoozeMap = Record<string, number>;
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -19,12 +18,6 @@ export function isSnoozeOption(value: unknown): value is SnoozeOption {
   return value === '1h' || value === 'laterToday' || value === 'tomorrow';
 }
 
-/**
- * When a snooze picked at `now` (local time) should end.
- * - 1h: exactly one hour.
- * - laterToday: 17:00 today, or 3 hours from now when it is already past 14:00.
- * - tomorrow: 09:00 tomorrow.
- */
 export function computeSnoozeUntil(option: SnoozeOption, now: number): number {
   switch (option) {
     case '1h':
@@ -43,11 +36,6 @@ export function computeSnoozeUntil(option: SnoozeOption, now: number): number {
   }
 }
 
-/**
- * Stable key for snoozing an inbox item. An item's full key changes when its linked PRs change
- * (`jira:…|github:…`), so snooze on the primary source only: the Jira ticket when present,
- * otherwise the pull request.
- */
 export function snoozeKeyFor(item: Pick<AttentionInboxItem, 'key'>): string {
   return item.key.split('|')[0];
 }

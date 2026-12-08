@@ -9,14 +9,12 @@ export interface ToolDefinition {
   id: string;
   title: string;
   description: string;
-  /** Glyph id from the webview icon set (`src/ui/webview/shared/icons.ts`). */
   icon: string;
   category: ToolCategory;
   tags: string[];
   needsInput: boolean;
   inputPlaceholder?: string;
   actions: ToolAction[];
-  /** Pure transform. Throw an Error with a user-facing message on invalid input. */
   run: (actionId: string, input: string) => string;
 }
 

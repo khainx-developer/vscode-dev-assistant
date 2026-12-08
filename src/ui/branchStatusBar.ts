@@ -7,7 +7,6 @@ import { DashboardPanel } from './panels/DashboardPanel';
 const SETTING = 'devMateKit.branchStatusBar.enabled';
 const OPEN_COMMAND = 'devMateKit.openBranchTicket';
 
-/** Minimal built-in git extension API (version 1) used for HEAD branch name only. */
 interface GitRepository {
   rootUri: vscode.Uri;
   state: {
@@ -26,10 +25,6 @@ interface GitExtensionExports {
   getAPI(version: 1): GitAPI;
 }
 
-/**
- * Status bar item showing the Jira key parsed from the active repo's HEAD branch.
- * Hidden when git is missing, there is no repo, or the branch has no key.
- */
 export class BranchStatusBar implements vscode.Disposable {
   private readonly item: vscode.StatusBarItem;
   private readonly disposables: vscode.Disposable[] = [];
@@ -130,13 +125,12 @@ export class BranchStatusBar implements vscode.Disposable {
       this.currentKey = undefined;
       try {
         this.item.hide();
-      } catch {
-        // never throw from the status bar
+      } catch (error) {
+        void error;
       }
     }
   }
 
-  /** Repo containing the active editor's file, else the first repository. */
   private pickRepository(api: GitAPI): GitRepository | undefined {
     const repos = api.repositories;
     if (repos.length === 0) return undefined;
@@ -173,10 +167,9 @@ export class BranchStatusBar implements vscode.Disposable {
         return;
       }
 
-      // No configured site — open the dashboard.
       DashboardPanel.createOrShow(this.extensionUri, this.session);
-    } catch {
-      // never throw
+    } catch (error) {
+      void error;
     }
   }
 

@@ -22,7 +22,6 @@ suite('AttentionPrefsStore', () => {
     await store.snooze('b', 1500, 1000);
     assert.deepStrictEqual(store.getSnoozes(1000), { a: 2000, b: 1500 });
     assert.deepStrictEqual(store.getSnoozes(1600), { a: 2000 });
-    // Writing after expiry drops stale entries from storage too.
     await store.snooze('c', 5000, 1600);
     assert.deepStrictEqual(storage.data['devMateKit.attention.snoozes'], { a: 2000, c: 5000 });
   });

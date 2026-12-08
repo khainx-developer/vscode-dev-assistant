@@ -1,7 +1,6 @@
 import { MAX_CHAT_TURNS, type PromptMessage } from './prompts';
 import type { AiCardThread, AiChatMessage } from '../../shared/messages';
 
-/** Soft cap on in-memory card threads (oldest idle threads drop first). */
 export const MAX_OPEN_THREADS = 8;
 
 export function toPromptHistory(messages: AiChatMessage[]): PromptMessage[] {
@@ -10,7 +9,6 @@ export function toPromptHistory(messages: AiChatMessage[]): PromptMessage[] {
     .map((message) => ({ role: message.role, content: message.text }));
 }
 
-/** Keep the last N complete-ish turns in stored thread messages (user + assistant pairs). */
 export function trimStoredMessages(messages: AiChatMessage[], maxTurns = MAX_CHAT_TURNS): AiChatMessage[] {
   const maxMessages = Math.max(1, maxTurns) * 2;
   const trimmed = messages.length > maxMessages ? messages.slice(-maxMessages) : messages.slice();
@@ -22,10 +20,6 @@ export function emptyThread(key: string): AiCardThread {
   return { key, messages: [], status: 'idle' };
 }
 
-/**
- * Ensure capacity for `keepKey`: drop oldest idle threads first, then oldest non-running
- * threads, never removing a running thread or `keepKey`.
- */
 export function pruneThreadMap(
   threads: Map<string, AiCardThread>,
   keepKey: string,

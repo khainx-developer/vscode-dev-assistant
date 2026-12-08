@@ -17,16 +17,10 @@ export interface CommentAttentionSummary {
 }
 
 export interface CommentAttentionOptions {
-  /** When true, a latest non-automation comment under {@link SHORT_REPLY_MAX_CHARS} chars does not count as awaiting reply. */
   ignoreShortReplies?: boolean;
-  /**
-   * When false, awaiting-reply is never set (e.g. Jira `currentUser` unset so every
-   * comment has `isCurrentUser === false`). Default true.
-   */
   enableAwaitingReply?: boolean;
 }
 
-/** Exact identities (case-insensitive) treated as automation / bots. */
 const AUTOMATION_IDENTITIES = new Set([
   'automation for jira',
   'github-action',
@@ -39,7 +33,6 @@ const AUTOMATION_IDENTITIES = new Set([
   'github-actions[bot]',
 ]);
 
-/** Trimmed body length below this is "short" when `ignoreShortReplies` is on. */
 export const SHORT_REPLY_MAX_CHARS = 15;
 
 const EMPTY_SUMMARY: CommentAttentionSummary = {
@@ -50,13 +43,11 @@ const EMPTY_SUMMARY: CommentAttentionSummary = {
   latestAwaitingComment: null,
 };
 
-/** True for known automation accounts and GitHub `…[bot]` authors (e.g. github-actions[bot]). */
 export function isAutomationIdentity(author: string | null | undefined): boolean {
   const raw = String(author ?? '').trim().toLowerCase();
   if (!raw) return false;
   if (AUTOMATION_IDENTITIES.has(raw)) return true;
   if (raw.endsWith('[bot]')) return true;
-  // github-actions[bot] → also match bare github-actions after stripping the suffix
   const bare = raw.replace(/\[bot\]$/u, '');
   return bare !== raw && AUTOMATION_IDENTITIES.has(bare);
 }
@@ -65,10 +56,6 @@ function commentCreatedAt(comment: ProviderCommentCandidate): number {
   return Date.parse(comment.createdAt);
 }
 
-/**
- * Newest non-automation comment is from someone else (and optionally not a short reply).
- * Independent of seenAt / unread.
- */
 export function computeAwaitingReply(
   comments: ProviderCommentCandidate[],
   options: CommentAttentionOptions = {},

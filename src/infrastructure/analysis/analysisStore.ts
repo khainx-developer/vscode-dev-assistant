@@ -10,14 +10,12 @@ const TTL_MS = 14 * 24 * 60 * 60 * 1000;
 
 interface ManualDoneRecord {
   version: 1;
-  /** `${itemKey}\n${actionKey}` → markedAt epoch ms */
   marks: Record<string, number>;
 }
 
 interface StoredEntry {
   analysis: Analysis;
   view?: AnalysisView;
-  /** Inbox state the analysis was made for (done tracking). */
   stateSnapshot?: AnalysisStateSnapshot;
   storedAt: number;
 }
@@ -87,7 +85,6 @@ export function manualDoneStorageKey(itemKey: string, actionKey: string): string
   return `${itemKey}\n${actionKey}`;
 }
 
-/** Analysis cache in extension globalState: keyed by item + stateHash, 14-day TTL, max 200. */
 export class AnalysisStore {
   constructor(
     private readonly memento: Pick<vscode.Memento, 'get' | 'update'>,
@@ -104,13 +101,11 @@ export class AnalysisStore {
     return entry?.view;
   }
 
-  /** Card-ready view for an item regardless of state hash (may be stale). */
   peekView(itemKey: string): AnalysisView | undefined {
     const record = this.prune(this.read());
     return record.entries[itemKey]?.view;
   }
 
-  /** Analysed inbox snapshot stored next to the view, if present. */
   peekStateSnapshot(itemKey: string): AnalysisStateSnapshot | undefined {
     const record = this.prune(this.read());
     return record.entries[itemKey]?.stateSnapshot;

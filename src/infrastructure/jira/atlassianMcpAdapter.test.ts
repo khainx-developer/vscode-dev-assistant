@@ -10,8 +10,6 @@ function makeConnectionService(callTool: (serverId: string, name: string, args: 
   return { callTool } as unknown as McpConnectionService;
 }
 
-// The real MCP SDK's callTool resolves a CallToolResult (`{ content: [{ type, text }] }`), where
-// `text` is a JSON-encoded string of the tool's actual payload — never the already-parsed value.
 function toolResult(payload: unknown): { content: Array<{ type: string; text: string }> } {
   return { content: [{ type: 'text', text: JSON.stringify(payload) }] };
 }
@@ -501,7 +499,6 @@ suite('AtlassianMcpAdapter', () => {
 
     const result = await AtlassianMcpAdapter.fetchIssues(service, 'cloud-1', 'project = ABC', 'https://example.atlassian.net');
 
-    // Key-only linked issue (trimmed MCP fields) still maps; relates-to / outward ignored.
     assert.deepStrictEqual(result[0].blockedBy, [{
       key: 'ABC-16',
       summary: '',

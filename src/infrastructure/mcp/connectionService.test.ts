@@ -11,8 +11,6 @@ import {
 import { createOAuthClientProvider } from './oauthClientProvider';
 import type { McpServerId } from '../../shared/mcpTypes';
 
-// Compiled test lives at out/infrastructure/mcp/connectionService.test.js; the repo root
-// (where .mcp.json lives) is three directories up.
 const REPO_ROOT = path.join(__dirname, '..', '..', '..');
 
 function makeContext(): vscode.ExtensionContext {

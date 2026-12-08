@@ -12,7 +12,7 @@
 2026-11-28T08:01:07.0300000Z Expected: True
 2026-11-28T08:01:07.0400000Z Actual:   False
 2026-11-28T08:01:07.0500000Z   Stack Trace:
-2026-11-28T08:01:07.0600000Z      at Wisory.Test.Security.RoleTests.Get_Role_CanRead(String role) in /_/Wisory.Test/Security/RoleTests.cs:line 42
+2026-11-28T08:01:07.0600000Z      at Acme.Test.Security.RoleTests.Get_Role_CanRead(String role) in /_/Acme.Test/Security/RoleTests.cs:line 42
 2026-11-28T08:01:07.0700000Z      at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
 2026-11-28T08:01:07.2000000Z   Failed Get_Role_CanRead(role: "Admin") [3 ms]
 2026-11-28T08:01:07.2100000Z   Error Message:
@@ -20,14 +20,14 @@
 2026-11-28T08:01:07.2300000Z Expected: True
 2026-11-28T08:01:07.2400000Z Actual:   False
 2026-11-28T08:01:07.2500000Z   Stack Trace:
-2026-11-28T08:01:07.2600000Z      at Wisory.Test.Security.RoleTests.Get_Role_CanRead(String role) in /_/Wisory.Test/Security/RoleTests.cs:line 42
+2026-11-28T08:01:07.2600000Z      at Acme.Test.Security.RoleTests.Get_Role_CanRead(String role) in /_/Acme.Test/Security/RoleTests.cs:line 42
 2026-11-28T08:01:08.0000000Z   Failed CancelBooking_NotOwner_Throws [6 ms]
 2026-11-28T08:01:08.0100000Z   Error Message:
 2026-11-28T08:01:08.0200000Z    Assert.Equal() Failure
 2026-11-28T08:01:08.0300000Z Expected: 403
 2026-11-28T08:01:08.0400000Z Actual:   404
 2026-11-28T08:01:08.0500000Z   Stack Trace:
-2026-11-28T08:01:08.0600000Z      at Wisory.Test.Booking.BookingTests.CancelBooking_NotOwner_Throws() in /_/Wisory.Test/Booking/BookingTests.cs:line 100
+2026-11-28T08:01:08.0600000Z      at Acme.Test.Booking.BookingTests.CancelBooking_NotOwner_Throws() in /_/Acme.Test/Booking/BookingTests.cs:line 100
 2026-11-28T08:01:09.0000000Z   Passed BookingTests.CancelBooking_Owner_Succeeds [4 ms]
 2026-11-28T08:01:10.0000000Z   Failed CancelBooking_Postponed_Throws [5 ms]
 2026-11-28T08:01:10.0100000Z   Error Message:
@@ -35,7 +35,7 @@
 2026-11-28T08:01:10.0300000Z Expected: 403
 2026-11-28T08:01:10.0400000Z Actual:   404
 2026-11-28T08:01:10.0500000Z   Stack Trace:
-2026-11-28T08:01:10.0600000Z      at Wisory.Test.Booking.BookingTests.CancelBooking_Postponed_Throws() in /_/Wisory.Test/Booking/BookingTests.cs:line 118
+2026-11-28T08:01:10.0600000Z      at Acme.Test.Booking.BookingTests.CancelBooking_Postponed_Throws() in /_/Acme.Test/Booking/BookingTests.cs:line 118
 2026-11-28T08:01:20.0000000Z   Passed InvoicePaymentTests.Settle_AlreadyPaid_IsIdempotent [2 ms]
 2026-11-28T08:01:21.0000000Z   Passed AuthTests.Login_ValidCredentials_ReturnsToken [9 ms]
 2026-11-28T08:01:22.0000000Z Test Run Failed.

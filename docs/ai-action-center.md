@@ -118,7 +118,7 @@ interface ProposedAction {
 
 interface Finding {
   label: string;                // "InvoicePaymentTests.InitTransaction_ReturnTransaction"
-  where?: string;               // "Wisory.Test/…/InvoiceTests.cs:42" or "upload.ts line 12"
+  where?: string;               // "Acme.Test/…/InvoiceTests.cs:42" or "upload.ts line 12"
   why?: string;                 // one line: "Expected 3 but was 2"
 }
 ```

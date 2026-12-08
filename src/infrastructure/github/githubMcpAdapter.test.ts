@@ -12,8 +12,6 @@ import type { GitHubSession } from '../../shared/githubTypes';
 const SESSION: GitHubSession = { username: 'me', accessToken: 'session-token' };
 const REPO = { owner: 'acme', repo: 'widgets' };
 
-// The real MCP SDK's callTool resolves a CallToolResult (`{ content: [{ type, text }] }`), where
-// `text` is a JSON-encoded string of the tool's actual payload — never the already-parsed value.
 function toolResult(payload: unknown): { content: Array<{ type: string; text: string }> } {
   return { content: [{ type: 'text', text: JSON.stringify(payload) }] };
 }
@@ -438,7 +436,6 @@ suite('GithubMcpAdapter', () => {
             return toolResult(emptyReviewThreadsPage());
           }
           if (typedArgs.method === 'get_check_runs') {
-            // Real shape is `{total_count, check_runs: [...]}`, not a bare array.
             return toolResult({
               total_count: 1,
               check_runs: [{ name: 'build', status: 'completed', conclusion: 'success' }],
@@ -1161,9 +1158,6 @@ suite('GithubMcpAdapter', () => {
   });
 
   test('fetchOpenPullRequests_entryMissingLabelsAndReviewers_doesNotThrow_mapsToEmptyArrays', async () => {
-    // The real GitHub MCP server appears to omit `labels`/`requested_reviewers` entirely for a PR
-    // that has neither, rather than sending `[]` — caused a live "Cannot read properties of
-    // undefined (reading 'map')" crash (see DecisionLog.md).
     const { service } = makeConnectionService({
       callTool: async (_serverId, name, args) => {
         const typedArgs = args as Record<string, unknown>;

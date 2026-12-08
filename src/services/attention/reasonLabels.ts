@@ -5,14 +5,9 @@ export type ReasonTone = 'danger' | 'info' | 'warning' | 'success' | 'neutral';
 export interface ReasonLabel {
   label: string;
   tone: ReasonTone;
-  /** One short sentence an assistant (or a tooltip) can use to explain the flag. */
   explanation: string;
 }
 
-/**
- * Human-readable labels for every attention reason. Shared by the webviews (bundled by esbuild)
- * and by the AI prompt builders so the UI and the model describe items with the same words.
- */
 export const REASON_LABELS: Record<AttentionReason, ReasonLabel> = {
   'pr-needs-my-review': { label: 'Needs your review', tone: 'warning', explanation: 'You are a requested reviewer on this pull request.' },
   'pr-waiting-review': { label: 'Waiting for review', tone: 'warning', explanation: 'The pull request is ready but has no review yet.' },

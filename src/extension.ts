@@ -13,8 +13,6 @@ import type { SetupStepId } from './services/session/setupStatus';
 export function activate(context: vscode.ExtensionContext): void {
   registerTextCommands(context);
 
-  // The AI coordinator needs to reveal UI that is built from the session it receives, so the
-  // hooks resolve the surfaces lazily.
   const surfaces: { sidebar?: SidebarProvider } = {};
   const { session, ai } = createContainer(context, {
     revealDashboard: () => DashboardPanel.createOrShow(context.extensionUri, session),

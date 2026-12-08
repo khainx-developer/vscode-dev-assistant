@@ -3,16 +3,10 @@ import { getNonce } from './nonce';
 
 export type WebviewBundle = 'dashboard' | 'sidebar' | 'tool';
 
-/** Root for bundled webview assets (`esbuild.js` writes them to `dist/webview`). */
 export function webviewAssetRoot(extensionUri: vscode.Uri): vscode.Uri {
   return vscode.Uri.joinPath(extensionUri, 'dist', 'webview');
 }
 
-/**
- * Minimal HTML shell for a webview: a strict CSP (scripts only with this page's nonce, styles
- * only from the extension), the bundle's CSS + JS, and optional boot data as inert JSON.
- * All markup is rendered client-side by the bundle in `src/ui/webview/<bundle>/`.
- */
 export function renderWebviewHtml(
   webview: vscode.Webview,
   extensionUri: vscode.Uri,

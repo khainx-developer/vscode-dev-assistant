@@ -186,7 +186,6 @@ function buildEvidenceInput(
   return input;
 }
 
-/** Build analysis evidence from the inbox snapshot (no extra MCP fetches). */
 export function buildEvidenceFromInboxItem(item: AttentionInboxItem): EvidenceBundle {
   return buildEvidence(buildEvidenceInput(item, checksFromPr(item.pr)));
 }
@@ -260,10 +259,6 @@ function matchLogsForCheck(check: PullRequestCheckRun, logsByRunId: Map<string, 
   return byName.length > 0 ? byName : logs;
 }
 
-/**
- * Analyze-time evidence: fetch failing check runs and optional job logs.
- * Keeps buildEvidenceFromInboxItem pure (snapshot only).
- */
 export async function buildEvidenceForAnalysis(
   item: AttentionInboxItem,
   ports: CiLogEvidencePorts,

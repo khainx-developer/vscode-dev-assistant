@@ -7,7 +7,6 @@ type IncomingMessage =
   | { command: 'run'; action: string; input: string }
   | { command: 'copy'; text: string };
 
-/** One editor panel per text tool. Rendering lives in `src/ui/webview/tool/`. */
 export class ToolPanel {
   private static readonly panels = new Map<string, ToolPanel>();
 

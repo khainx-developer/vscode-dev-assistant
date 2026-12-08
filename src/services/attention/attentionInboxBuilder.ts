@@ -34,11 +34,8 @@ export type AttentionReason =
   | 'jira-stale';
 
 export interface AttentionInboxOptions {
-  /** Jira statuses that count as in-progress for the no-open-PR rule (case-insensitive). Default: `["In Progress"]`. */
   noPrStatuses?: string[];
-  /** Days without `updatedAt` activity before flagging no open PR. Default: 3. */
   noPrDays?: number;
-  /** When true, a latest non-bot comment under ~15 characters does not count as awaiting reply. Default: false. */
   ignoreShortReplies?: boolean;
 }
 
@@ -55,11 +52,9 @@ export interface AttentionInboxItem {
   latestRelevantAt: string | null;
   jiraUnreadCount: number;
   jiraLatestUnreadComment: ProviderCommentCandidate | null;
-  /** Latest non-bot someone-else comment awaiting reply; independent of unread/seenAt. */
   jiraLatestAwaitingComment: ProviderCommentCandidate | null;
   prUnreadCount: number;
   prLatestUnreadComment: ProviderCommentCandidate | null;
-  /** Latest non-bot someone-else PR comment awaiting reply; independent of unread/seenAt. */
   prLatestAwaitingComment: ProviderCommentCandidate | null;
 }
 
@@ -83,10 +78,6 @@ function statusMatchesNoPrList(status: string, statuses: string[]): boolean {
   return statuses.some((candidate) => candidate.trim().toLowerCase() === normalized);
 }
 
-/**
- * Terminal Jira status names used only when statusCategory is missing
- * (case-insensitive, trimmed). Prefer statusCategory.key/name === done.
- */
 const JIRA_AWAITING_REPLY_SKIP_STATUSES = [
   'done',
   'closed',
@@ -111,7 +102,6 @@ function isDoneStatusCategory(issue: JiraStatusFields): boolean | undefined {
   return key === 'done' || name === 'done';
 }
 
-/** Done via statusCategory when present; else terminal status-name list (awaiting-reply / blocked). */
 function isJiraDoneStatus(issue: JiraStatusFields): boolean {
   const categoryDone = isDoneStatusCategory(issue);
   if (categoryDone !== undefined) {
@@ -121,7 +111,6 @@ function isJiraDoneStatus(issue: JiraStatusFields): boolean {
 }
 
 function hasOpenBlocker(task: JiraTask): boolean {
-  // Flagged / Impediment is treated the same as an open blockedBy link.
   if (task.flagged) return true;
   return (task.blockedBy ?? []).some((blocker) => !isJiraDoneStatus(blocker));
 }
@@ -406,7 +395,6 @@ export function buildAttentionInbox(
       assignedAndOpen
       && (
         countsAsAwaitingReply(task.commentAttention, ignoreShortReplies)
-        // Co-flag / boost awaiting-reply when the latest comment @mentions the user.
         || jiraAwaitingMentions
       )
     ) {
@@ -507,8 +495,6 @@ export function buildAttentionInbox(
     }
   }
 
-  // My PRs that only need a reply are absent from GitHub attentionInbox (engine has no
-  // awaiting-reply reason); still surface them from myPRs + comment attention.
   for (const pr of myPRs) {
     const key = prKey(pr.repoKey, pr.number);
     if (consumedPRs.has(key)) continue;

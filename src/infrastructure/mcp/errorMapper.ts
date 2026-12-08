@@ -12,7 +12,7 @@ function formatDetail(detail: string, endpoint?: string, httpStatus?: number): s
     const parsedEndpoint = new URL(endpoint);
     safeEndpoint = `${parsedEndpoint.origin}${parsedEndpoint.pathname}`;
   } catch {
-    // Keep malformed endpoint config from obscuring the original transport error.
+    safeEndpoint = 'unavailable';
   }
   return `${detail} (endpoint: ${safeEndpoint}; HTTP status: ${httpStatus ?? 'unavailable'})`;
 }
@@ -35,9 +35,6 @@ export const McpErrorMapper = {
         ? err.code
         : undefined;
 
-    // Already-classified upstream (e.g. LoopbackRedirectServer's {category, detail}, or an
-    // McpToolError being re-mapped) — pass it through instead of re-deriving from status/code,
-    // which this shape has neither of and would otherwise fall through to a generic message.
     if (typeof err?.category === 'string' && KNOWN_CATEGORIES.includes(err.category as McpToolErrorCategory) && err.detail) {
       return {
         serverId,

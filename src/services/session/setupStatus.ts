@@ -15,13 +15,11 @@ export interface SetupStep {
   id: SetupStepId;
   title: string;
   state: SetupStepState;
-  /** Plain-language status line shown under the step title. */
   detail: string;
 }
 
 export interface SetupStatus {
   steps: SetupStep[];
-  /** Required steps (GitHub, monitoring, Jira) that are done. */
   completed: number;
   required: number;
 }
@@ -29,11 +27,8 @@ export interface SetupStatus {
 export interface SetupAiInput {
   provider: AiProvider;
   modelName: string | null;
-  /** When provider is cursorCli — PATH detection. */
   cliAvailable?: boolean;
-  /** When provider is cursorCli — login / CURSOR_API_KEY. */
   cliAuthenticated?: boolean;
-  /** When false/omitted, Setup does not suggest Cursor Agent CLI (VS Code host). */
   cursorHost?: boolean;
 }
 
@@ -116,7 +111,6 @@ function deriveAiStep(ai: SetupAiInput): SetupStep {
       detail: ai.modelName ? `Using ${ai.modelName} via Cursor Agent CLI.` : 'On — Cursor Agent CLI (ask/print). A model is picked when you first ask.',
     };
   }
-  // vscodeLm
   if (ai.modelName) {
     return { id: 'ai', title, state: 'done', detail: `Using ${ai.modelName}.` };
   }

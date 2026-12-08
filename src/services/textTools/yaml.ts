@@ -4,7 +4,6 @@ type JsYaml = typeof import('js-yaml');
 
 let jsYaml: JsYaml | undefined;
 
-/** Lazy require: defers startup only; does not shrink the single-file CJS bundle. */
 function getJsYaml(): JsYaml {
   if (!jsYaml) {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -17,13 +16,9 @@ const DUMP_OPTIONS: DumpOptions = {
   indent: 2,
   lineWidth: -1,
   noRefs: true,
-  // Default dump already quotes strings YAML would misread (yes/null/true/123)
-  // and uses block style for multi-line strings.
 };
 
 function loadOptions(): LoadOptions {
-  // js-yaml v4 DEFAULT_SCHEMA is safe (no !!js/*) and still parses timestamps
-  // to Date so JSON.stringify yields ISO strings.
   return { schema: getJsYaml().DEFAULT_SCHEMA };
 }
 
@@ -69,10 +64,6 @@ function formatYamlError(err: unknown): Error {
   return new Error('Invalid YAML.');
 }
 
-/**
- * Convert JSON text to YAML. Dumps with 2-space indent, no wrapping, noRefs.
- * Preserves key order. Quotes / block-styles strings YAML would misread.
- */
 export function jsonToYaml(input: string): string {
   if (!input.trim()) {
     throw new Error('Paste JSON to convert.');
@@ -89,11 +80,6 @@ export function jsonToYaml(input: string): string {
   return dump(value, DUMP_OPTIONS);
 }
 
-/**
- * Convert YAML text to pretty-printed JSON. Safe schema only (rejects !!js/*).
- * Multi-document input becomes a JSON array. Anchors/aliases are resolved;
- * comments are dropped.
- */
 export function yamlToJson(input: string): string {
   if (isBlankOrCommentsOnly(input)) {
     throw new Error('Paste YAML to convert.');

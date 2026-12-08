@@ -52,7 +52,6 @@ export interface AiCoordinatorGitHubPorts {
   mcp: McpConnectionService;
 }
 
-/** Optional CI evidence ports (tests inject fakes; production uses GithubMcpAdapter). */
 export interface AiCoordinatorCiPorts {
   getCheckRuns(owner: string, repo: string, pullNumber: number): Promise<PullRequestCheckRun[]>;
   getFailedJobLogs(owner: string, repo: string, runId: string): Promise<FailedJobLogsResult>;
@@ -60,16 +59,10 @@ export interface AiCoordinatorCiPorts {
 }
 
 export interface AiUiHooks {
-  /** Reveal the dashboard (inbox-wide AI results like "what next" render there). */
   revealDashboard(): void;
-  /** Reveal the sidebar Setup tab. */
   revealSetup(): void;
 }
 
-/**
- * Runs DevMate's AI use-cases against the shared session: owns the AI view state that the
- * dashboard renders, progress/cancellation, and the model picker for Setup.
- */
 export class AiCoordinator implements AiCommandHandler, vscode.Disposable {
   private readonly assistant: AiAssistant;
   private readonly analysis: AnalysisService;
@@ -80,7 +73,6 @@ export class AiCoordinator implements AiCommandHandler, vscode.Disposable {
   private analysisCancellation: vscode.CancellationTokenSource | undefined;
   private autoBatchCancellation: vscode.CancellationTokenSource | undefined;
   private autoRunInFlight: Promise<void> | null = null;
-  /** At most one planning pass queued while an automatic batch is already running. */
   private autoRerunRequested = false;
   private userAnalysisRunning = false;
   private readonly autoFailures = new Map<string, number>();
@@ -120,7 +112,6 @@ export class AiCoordinator implements AiCommandHandler, vscode.Disposable {
     this.chatHandoff = chatHandoff ?? new ChatHandoff();
     this.disposables.push(
       LanguageModelClient.onDidChangeModels(() => {
-        // Only re-list once the user has asked for the list (model access is user-initiated).
         if (this.models !== null && this.config.getProvider() === 'vscodeLm') void this.loadModels();
       }),
       vscode.workspace.onDidChangeConfiguration((event) => {
@@ -140,7 +131,6 @@ export class AiCoordinator implements AiCommandHandler, vscode.Disposable {
     });
   }
 
-  // ── AiCommandHandler ────────────────────────────────────────────────────
 
   async handleCommand(message: SessionCommand): Promise<void> {
     switch (message.command) {
@@ -172,7 +162,6 @@ export class AiCoordinator implements AiCommandHandler, vscode.Disposable {
         return;
       case 'ai.setProvider': {
         let provider = normalizeProviderChoice(message.provider);
-        // Cursor Agent CLI is only offered inside Cursor.
         if (provider === 'cursorCli' && !isCursorHost(vscode.env.appName)) provider = 'vscodeLm';
         const previous = this.config.getProvider();
         await this.config.setProvider(provider);
@@ -185,7 +174,6 @@ export class AiCoordinator implements AiCommandHandler, vscode.Disposable {
       }
       case 'ai.setModel':
         if (this.config.getProvider() === 'cursorCli') {
-          // CLI model ids are free-form; accept any non-empty id (stale ids are omitted at spawn).
           if (message.modelId.trim()) {
             await this.config.setModel(message.modelId.trim());
             this.publish();
@@ -226,7 +214,6 @@ export class AiCoordinator implements AiCommandHandler, vscode.Disposable {
     return model ? modelLabel(model) : null;
   }
 
-  /** Backend on and a non-empty model id chosen in Setup — required before any AI call. */
   private isAiConfiguredToRun(): boolean {
     if (this.config.getProvider() === 'none') return false;
     const saved = this.config.getModel()?.trim();
@@ -310,9 +297,7 @@ export class AiCoordinator implements AiCommandHandler, vscode.Disposable {
     this.autoFailures.clear();
   }
 
-  // ── Use-cases ───────────────────────────────────────────────────────────
 
-  /** On-demand Analyze for one inbox card (Phase 1). */
   async runAnalysis(key: string, force = false): Promise<void> {
     if (!this.ensureMonitoring()) return;
     if (this.config.getProvider() === 'none') {
@@ -361,10 +346,6 @@ export class AiCoordinator implements AiCommandHandler, vscode.Disposable {
     }
   }
 
-  /**
-   * Shared path for on-demand and automatic Analyze: evidence → AnalysisService → setView.
-   * Automatic runs skip the analyzing flicker.
-   */
   private async analyzeItem(
     item: AttentionInboxItem,
     options: {
@@ -511,7 +492,6 @@ export class AiCoordinator implements AiCommandHandler, vscode.Disposable {
       }
     } while (this.autoRerunRequested && this.canRunAutomaticAnalysis());
 
-    // Drop a stale queue if we finished but can no longer auto-run (AI off, user Analyze, etc.).
     this.autoRerunRequested = false;
   }
 
@@ -574,7 +554,6 @@ export class AiCoordinator implements AiCommandHandler, vscode.Disposable {
       this.publishAnalysisSnapshot();
     }
 
-    // Prune stale backoff entries so the map cannot grow without bound.
     for (const [key, failedAt] of this.autoFailures) {
       if (now - failedAt >= AUTO_ANALYSIS_BACKOFF_MS) {
         this.autoFailures.delete(key);
@@ -582,7 +561,6 @@ export class AiCoordinator implements AiCommandHandler, vscode.Disposable {
     }
   }
 
-  /** Copy an editor-chat hand-off prompt (MCP guidance + item URL). Does not use AiAssistant. */
   async reviewInChat(key: string, template?: string): Promise<void> {
     if (!this.ensureMonitoring()) return;
     const item = this.session.findItem(key);
@@ -598,8 +576,6 @@ export class AiCoordinator implements AiCommandHandler, vscode.Disposable {
     if (!this.ensureMonitoring()) return;
     if (!(await this.ensureEnabled())) return;
 
-    // Keep the progress notification only for generation. Opening the doc / waiting on
-    // "Copy to clipboard" must happen after withProgress returns, or the toast never closes.
     let result: AiResult | undefined;
     await vscode.window.withProgress(
       { location: vscode.ProgressLocation.Notification, title: 'DevMate: Writing your standup summary…', cancellable: true },
@@ -631,7 +607,6 @@ export class AiCoordinator implements AiCommandHandler, vscode.Disposable {
     }
   }
 
-  /** Quick-pick model selection (command palette). */
   async pickModel(): Promise<void> {
     if (this.config.getProvider() === 'none') {
       const defaultProvider = defaultAiProviderForHost(vscode.env.appName);
@@ -682,7 +657,6 @@ export class AiCoordinator implements AiCommandHandler, vscode.Disposable {
     }
   }
 
-  // ── Internals ───────────────────────────────────────────────────────────
 
   private ensureMonitoring(): boolean {
     if (this.session.isMonitoringEnabled()) return true;
@@ -737,7 +711,6 @@ export class AiCoordinator implements AiCommandHandler, vscode.Disposable {
     }
   }
 
-  /** VS Code must not keep a persisted Cursor Agent CLI backend. */
   private async ensureProviderFitsHost(): Promise<void> {
     if (isCursorHost(vscode.env.appName)) return;
     if (this.config.getProvider() !== 'cursorCli') return;
@@ -800,7 +773,6 @@ export class AiCoordinator implements AiCommandHandler, vscode.Disposable {
       && provider !== 'cursorCli'
       && (lmUnsupported || (provider === 'vscodeLm' && lmEmpty) || (provider === 'none' && (lmUnsupported || lmEmpty)));
     const defaultEnableProvider = defaultAiProviderForHost(vscode.env.appName);
-    // Only an explicit Setup choice counts — never invent a default selected model.
     const selectedModelId = selected?.id
       ?? (provider === 'cursorCli' && savedModel && !/--model|\/model\b|</.test(savedModel) ? savedModel : null);
 

@@ -5,7 +5,6 @@ import type { KnownItems } from '../../services/attention/notificationPlanner';
 const SNOOZE_KEY = 'devMateKit.attention.snoozes';
 const KNOWN_ITEMS_KEY = 'devMateKit.attention.knownItems';
 
-/** Per-user attention preferences kept in extension globalState (survive reloads, not synced). */
 export class AttentionPrefsStore {
   constructor(private readonly memento: Pick<vscode.Memento, 'get' | 'update'>) {}
 
@@ -24,7 +23,6 @@ export class AttentionPrefsStore {
     await this.memento.update(SNOOZE_KEY, next);
   }
 
-  /** `null` until the first refresh has been baselined. */
   getKnownItems(): KnownItems | null {
     const stored = this.memento.get<KnownItems | undefined>(KNOWN_ITEMS_KEY, undefined);
     return isRecord(stored) ? stored : null;

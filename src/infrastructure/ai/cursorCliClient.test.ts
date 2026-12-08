@@ -145,7 +145,6 @@ suite('CursorCliClient', () => {
       spawn,
       env: { CURSOR_API_KEY: 'k' },
     });
-    // Force stdin capture after end() — FakeChild sets stdinData synchronously in end().
     const longPrompt = 'x'.repeat(200);
     const result = await client.sendRequest('sonnet-4', [{ role: 'user', content: longPrompt }], () => undefined);
     assert.strictEqual(result, 'ok');
@@ -159,7 +158,6 @@ suite('CursorCliClient', () => {
     const { spawn } = scriptedSpawn((_command, args, child) => {
       if (args.includes('-p')) {
         childRef = child;
-        // Never close until kill.
         return;
       }
       child.stdout.emit('data', '✓ Logged in\n');

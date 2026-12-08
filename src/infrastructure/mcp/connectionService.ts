@@ -44,10 +44,6 @@ function defaultCreateClientPair(
     requestInit: extraHeaders ? { headers: extraHeaders } : undefined,
   });
   const client = new Client({ name: 'dev-assistant', version: '0.0.1' });
-  // The real SDK's `Client.connect`/`Transport` types are mutually self-referential and more
-  // specific than this module's minimal structural interfaces; both real instances satisfy
-  // McpClientLike/McpTransportLike's actual contract (connect/callTool/close,
-  // finishAuth/close) at runtime.
   return { client: client as unknown as McpClientLike, transport: transport as unknown as McpTransportLike };
 }
 
@@ -101,10 +97,6 @@ export class McpConnectionService {
     return this.doDisconnect(serverId);
   }
 
-  /**
-   * Force re-auth: always disconnect (clear authSessions + secret store) before connect.
-   * `connect` early-returns when already connected, so renew must clear first.
-   */
   async reconnect(serverId: McpServerId, opts?: { extraHeaders?: Record<string, string> }): Promise<void> {
     await this.doDisconnect(serverId);
     await this.connect(serverId, opts);
@@ -162,10 +154,6 @@ export class McpConnectionService {
           throw error;
         }
         const { code } = await session.provider.authorizationResult;
-        // `finishAuth` exchanges the code for tokens via the already-discovered transport
-        // instance (cheap — reuses its cached discovery state), but `Client.connect()` calls
-        // `transport.start()` internally, and a transport refuses to be started twice. The
-        // actual reconnect-with-tokens attempt must use a fresh client+transport pair.
         await transport.finishAuth(code);
         ({ client, transport } = this.createClientPair(url, session.provider, opts?.extraHeaders));
         await client.connect(transport);

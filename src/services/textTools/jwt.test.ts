@@ -14,7 +14,7 @@ function token(header: unknown, payload: unknown, signature = 'sig'): string {
 }
 
 const HEADER = { alg: 'none', typ: 'JWT' };
-const NOW = Date.UTC(2026, 0, 15, 12, 0, 0); // 2026-01-15T12:00:00.000Z
+const NOW = Date.UTC(2026, 0, 15, 12, 0, 0);
 
 suite('decodeJwt', () => {
   test('validToken_prettyPrintsHeaderAndPayload', () => {
@@ -28,7 +28,6 @@ suite('decodeJwt', () => {
   });
 
   test('paddingStripped_stillDecodes', () => {
-    // Standard base64 of {"a":1} ends with padding; JWT form strips it.
     const jwt = `${b64url({ a: 1 })}.${b64url({ b: 2 })}.x`;
     const out = decodeJwt(jwt, NOW);
     assert.ok(out.includes('"a": 1'));
@@ -38,14 +37,12 @@ suite('decodeJwt', () => {
   test('paddedBase64url_stillDecodes', () => {
     const header = Buffer.from(JSON.stringify(HEADER), 'utf8').toString('base64url');
     const payload = Buffer.from(JSON.stringify({ pad: true }), 'utf8').toString('base64url');
-    // Node's base64url encoding omits padding; re-add it to mimic a padded paste.
     const pad = (s: string) => s + '='.repeat((4 - (s.length % 4)) % 4);
     const out = decodeJwt(`${pad(header)}.${pad(payload)}.sig`, NOW);
     assert.ok(out.includes('"pad": true'));
   });
 
   test('standardBase64Alphabet_stillDecodes', () => {
-    // Force +/ into the alphabet (and keep padding) instead of -_ .
     const header = Buffer.from(JSON.stringify(HEADER), 'utf8').toString('base64');
     const payload = Buffer.from(JSON.stringify({ plus: true }), 'utf8').toString('base64');
     const out = decodeJwt(`${header}.${payload}.sig`, NOW);

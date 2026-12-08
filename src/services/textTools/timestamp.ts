@@ -1,6 +1,5 @@
 const MAX_DATE_MS = 8.64e15;
 const NUMERIC_RE = /^-?\d+(\.\d+)?$/;
-/** ISO-like: YYYY-MM-DD, optional time (T or space), optional Z/offset (space before offset OK). */
 const ISO_DATE_RE =
   /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:\s*(?:Z|[+-]\d{2}:?\d{2}))?)?$/i;
 
@@ -22,13 +21,6 @@ export function unixTimestampToIso(text: string): string {
   }
 }
 
-/**
- * Describe a moment as Unix timestamps plus the same instant in UTC, the machine
- * local zone, and any IANA zones listed after `in`. No dependencies — uses Intl only.
- *
- * Input grammar: `<value> [in <zone>[, <zone>...]]`
- * Actions: `now` (current time; empty input OK) or `convert` (Unix or date string).
- */
 export function describeTimestamp(
   input: string,
   action: string,
@@ -85,10 +77,6 @@ function splitZones(part: string): string[] {
     .filter(Boolean);
 }
 
-/**
- * For `now`, when there is no `in` clause and the value is not digits-only,
- * treat the whole input as a comma-separated IANA zone list if every part is valid.
- */
 function resolveNowZones(value: string, zones: string[]): string[] {
   if (zones.length > 0 || !value) {
     return zones;
@@ -157,7 +145,6 @@ function parseDateString(value: string): {
       'Use a Unix timestamp or an ISO 8601 date, e.g. 2026-11-17T10:00:00Z.',
     );
   }
-  // Normalize space-separated date+time (and optional space before offset) to ISO form.
   const normalized = value
     .replace(/^(\d{4}-\d{2}-\d{2}) /, '$1T')
     .replace(/\s+(Z|[+-]\d{2}:?\d{2})$/i, '$1');

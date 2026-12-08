@@ -2,7 +2,6 @@ import type { AttentionInboxItem } from '../attention/attentionInboxBuilder';
 import type { AnalysisActionView, AnalysisSnapshotEntry } from '../../shared/messages';
 import type { ActionKind } from './types';
 
-/** Kind sort order for the Action Center list (lower index = earlier). */
 export const NEXT_ACTION_KIND_ORDER: readonly ActionKind[] = [
   'fix-ci',
   'code-change',
@@ -21,12 +20,10 @@ const KIND_RANK = new Map<string, number>(
 
 export interface NextActionRow {
   itemKey: string;
-  /** Short ticket/PR id shown next to the title (e.g. WEB-123 or acme/web#42). */
   itemDisplayKey: string;
   itemTitle: string;
   itemPriority: number;
   latestRelevantAt: string | null;
-  /** Index of the action in the analysis.actions array (for Copy prompt / draft). */
   actionIndex: number;
   actionKey: string;
   kind: ActionKind;
@@ -34,13 +31,11 @@ export interface NextActionRow {
   link?: string;
   openLabel?: string;
   handoffPrompt?: string;
-  /** Engine track status after filtering: open or progress (done/dropped excluded). */
   status: 'open' | 'progress';
 }
 
 export interface BuildNextActionsInput {
   items: readonly AttentionInboxItem[];
-  /** Per-item analysis snapshot (ready/stale); missing keys are ignored. */
   analysisByKey: Readonly<Record<string, AnalysisSnapshotEntry | undefined>>;
 }
 
@@ -70,10 +65,6 @@ function isOpenTrackStatus(status: string | undefined): status is 'open' | 'prog
   return status === 'open' || status === 'progress' || status === undefined;
 }
 
-/**
- * Flat list of open actions across ready analyses only (not stale/done/dropped/none).
- * Sorted by item priority, then kind order, then item recency (newest first).
- */
 export function buildNextActions(input: BuildNextActionsInput): NextActionRow[] {
   const rows: NextActionRow[] = [];
 
@@ -120,7 +111,6 @@ export function buildNextActions(input: BuildNextActionsInput): NextActionRow[] 
   return rows;
 }
 
-/** Cap the list for the default view; full length is available via Show all. */
 export function limitNextActions(
   rows: readonly NextActionRow[],
   limit: number = NEXT_ACTIONS_DEFAULT_LIMIT,

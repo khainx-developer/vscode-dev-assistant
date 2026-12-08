@@ -1,8 +1,3 @@
-/**
- * Extract a Jira issue key from a git branch name.
- * Case-insensitive, first match, uppercased; boundary-safe like
- * findPullRequestsForIssue (no partial keys inside longer tokens).
- */
 export function extractIssueKey(branchName: string): string | undefined {
   const pattern = /[A-Z][A-Z0-9]+-\d+/gi;
   let match: RegExpExecArray | null;

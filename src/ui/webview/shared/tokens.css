@@ -1,7 +1,3 @@
-/*
- * DevMate Kit webview design tokens. Everything maps onto VS Code theme variables so the
- * views look first-party in any light, dark or high-contrast theme.
- */
 :root {
   --dm-fg: var(--vscode-foreground);
   --dm-muted: var(--vscode-descriptionForeground);

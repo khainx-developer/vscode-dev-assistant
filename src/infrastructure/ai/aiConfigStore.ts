@@ -4,10 +4,6 @@ import type { AiSettingsSnapshot } from '../../services/ai/aiAssistant';
 
 const SECTION = 'devMateKit.ai';
 
-/**
- * Reads/writes `devMateKit.ai.*`. The legacy provider value `githubCopilot` is still read (as
- * `vscodeLm`); any write uses the new value, so settings migrate the first time the user touches them.
- */
 export class AiConfigStore {
   read(): AiSettingsSnapshot {
     const cfg = vscode.workspace.getConfiguration(SECTION);
@@ -23,24 +19,20 @@ export class AiConfigStore {
     return this.read().model;
   }
 
-  /** Custom editor-chat hand-off template; empty means use the built-in default. */
   getReviewPrompt(): string | undefined {
     const value = vscode.workspace.getConfiguration(SECTION).get<string>('reviewPrompt', '').trim();
     return value || undefined;
   }
 
-  /** Auto-analyze after refresh (Phase 2). Default true when AI is on. */
   getAnalysisAuto(): boolean {
     return vscode.workspace.getConfiguration(SECTION).get<boolean>('analysis.auto', false);
   }
 
-  /** Cap on automatic analyses per refresh (Phase 2). */
   getAnalysisMaxAutoPerRefresh(): number {
     const value = vscode.workspace.getConfiguration(SECTION).get<number>('analysis.maxAutoPerRefresh', 3);
     return Number.isFinite(value) && value >= 0 ? Math.floor(value) : 3;
   }
 
-  /** Prefer failed-job log tails for CI analysis when the GitHub connection exposes them. */
   getAnalysisIncludeCiLogs(): boolean {
     return vscode.workspace.getConfiguration(SECTION).get<boolean>('analysis.includeCiLogs', true);
   }

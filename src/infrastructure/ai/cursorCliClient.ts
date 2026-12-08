@@ -10,10 +10,6 @@ import {
 import type { ChatModelInfo } from '../../services/ai/aiSettings';
 import type { PromptMessage } from '../../services/ai/prompts';
 
-/**
- * Hard-coded ask/print-only argv — no write/shell/edit modes.
- * `--trust` is required for non-interactive headless runs (not the same as `--force`/`--yolo`).
- */
 export const CURSOR_CLI_ASK_PRINT_ARGS = ['-p', '--mode', 'ask', '--output-format', 'text', '--trust'] as const;
 
 const CANDIDATE_BINARIES = ['agent', 'cursor-agent'] as const;
@@ -39,16 +35,10 @@ export type SpawnFn = (
 export interface CursorCliClientOptions {
   spawn?: SpawnFn;
   env?: NodeJS.ProcessEnv;
-  /** Override PATH probing (tests). Return the binary name to use, or null if missing. */
   resolveBinary?: () => Promise<string | null>;
-  /** Workspace folder for cwd / `--workspace` (defaults to the first VS Code folder). */
   workspacePath?: () => string | undefined;
 }
 
-/**
- * Process-spawning AI adapter for the Cursor Agent CLI. Never calls `vscode.lm`.
- * Invokes only ask/print (read-only) mode; prompts go on stdin to avoid Windows argv limits.
- */
 export class CursorCliClient implements LanguageModelPort {
   private readonly spawn: SpawnFn;
   private readonly env: NodeJS.ProcessEnv;
@@ -217,7 +207,6 @@ export class CursorCliClient implements LanguageModelPort {
       try {
         child = this.spawn(binary, args, {
           env: this.env,
-          // Extension-host cwd is often the Cursor install dir; pin to the workspace.
           cwd: workspace || undefined,
           shell: process.platform === 'win32',
           windowsHide: true,
@@ -335,25 +324,21 @@ function canRun(spawn: SpawnFn, binary: string, env: NodeJS.ProcessEnv): Promise
   });
 }
 
-/** Exported for unit tests — CLI help text must never become fake picker rows. */
 export function parseCursorCliModelList(stdout: string): ChatModelInfo[] {
   const models: ChatModelInfo[] = [];
   const seen = new Set<string>();
   for (const line of stdout.split(/\r?\n/)) {
     const trimmed = line.trim();
     if (!trimmed || /^available models/i.test(trimmed)) continue;
-    // Help / usage lines from mismatched CLI builds (e.g. `--list-models` printing --model docs).
     if (/--model|\/model\b|parameterized models|interactive mode/i.test(trimmed)) continue;
     if (/[<>]/.test(trimmed)) continue;
 
-    // Prefer "id - Display Name"
     const dashed = /^([a-zA-Z0-9._/-]+)\s+[-–—]\s+(.+)$/.exec(trimmed);
     if (dashed) {
       addParsedModel(models, seen, dashed[1], dashed[2].trim());
       continue;
     }
 
-    // Bare slug ids only (must contain . _ / or -) — rejects sentence words like "use".
     const bare = /^([a-zA-Z0-9]+(?:[._/-][a-zA-Z0-9]+)+)$/.exec(trimmed);
     if (bare) addParsedModel(models, seen, bare[1], bare[1]);
   }

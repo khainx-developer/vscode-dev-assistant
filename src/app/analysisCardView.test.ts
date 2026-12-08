@@ -3,7 +3,7 @@ import { toAnalysisView } from './analysisCardView';
 import type { EvidenceBundle } from '../services/analysis/evidence';
 import type { Analysis, ProposedAction } from '../services/analysis/types';
 
-const JIRA_URL = 'https://acme.atlassian.net/browse/PM-33882';
+const JIRA_URL = 'https://acme.atlassian.net/browse/ABC-123';
 const PR_URL = 'https://github.com/acme/web/pull/42';
 
 function makeEvidence(links: Record<string, string>): EvidenceBundle {
@@ -12,7 +12,7 @@ function makeEvidence(links: Record<string, string>): EvidenceBundle {
 
 function makeAnalysis(actions: ProposedAction[]): Analysis {
   return {
-    itemKey: 'PM-33882',
+    itemKey: 'ABC-123',
     stateHash: 'hash',
     situation: 'Needs review',
     confidence: 'high',

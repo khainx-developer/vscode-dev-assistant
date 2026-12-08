@@ -6,17 +6,11 @@ import type { PromptMessage } from '../../services/ai/prompts';
 
 const JUSTIFICATION = 'DevMate Kit uses a language model to summarize the pull requests and Jira tickets in your attention inbox.';
 
-/**
- * The only module that calls `vscode.lm`. Lists whatever chat models the host registers
- * (Copilot, Claude via Copilot or a BYOK provider, …) — no vendor is hard-coded and no API keys
- * are stored by DevMate.
- */
 export class LanguageModelClient implements LanguageModelPort {
   static isSupported(): boolean {
     return typeof vscode.lm?.selectChatModels === 'function';
   }
 
-  /** Subscribe to the host's model list changing (e.g. Copilot signs in). */
   static onDidChangeModels(listener: () => void): vscode.Disposable {
     return vscode.lm?.onDidChangeChatModels?.(listener) ?? new vscode.Disposable(() => undefined);
   }

@@ -368,17 +368,17 @@ suite('buildAttentionInbox', () => {
   test('buildAttentionInbox_groupsAttentionPRByJiraKeyWhenAnotherPRIsTheCachedLink', () => {
     const cachedPR = makePR({
       number: 1748,
-      title: 'PM-33692 Update attachment rules',
+      title: 'ABC-456 Update attachment rules',
       updatedAt: ACTIVITY_OLDER,
     });
     const attentionPR = makePR({
       number: 1738,
       author: 'teammate',
-      title: 'PM-33692 Update attachment rules',
+      title: 'ABC-456 Update attachment rules',
       updatedAt: ACTIVITY_NEWER,
     });
     const task = makeTask({
-      key: 'PM-33692',
+      key: 'ABC-456',
       prLink: { kind: 'linked', pr: cachedPR },
     });
 
@@ -393,7 +393,7 @@ suite('buildAttentionInbox', () => {
     );
 
     assert.strictEqual(inbox.length, 1);
-    assert.strictEqual(inbox[0].jiraTask?.key, 'PM-33692');
+    assert.strictEqual(inbox[0].jiraTask?.key, 'ABC-456');
     assert.deepStrictEqual(inbox[0].relatedPRs.map((item) => item.pr.number), [1738, 1748]);
     assert.deepStrictEqual(inbox[0].relatedPRs.map((item) => item.pr.author), ['teammate', 'me']);
     assert.deepStrictEqual(inbox[0].reasons, ['pr-needs-my-review']);

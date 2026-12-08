@@ -4,23 +4,11 @@ import { reasonLabel } from '../attention/reasonLabels';
 import type { AttentionItem, PullRequestSummary } from '../../shared/githubTypes';
 import type { JiraTask } from '../../shared/jiraTypes';
 
-/**
- * Prompt templates and context builders for DevMate's AI use-cases.
- *
- * In-dashboard prompts (What next / Standup / card chat) copy a short allow-list of fields
- * (titles, keys, statuses, reasons, dates, short comment excerpts). Raw provider payloads,
- * access tokens, OAuth state and URLs never reach those prompts.
- *
- * Exception: {@link buildReviewPrompt} is for the editor-chat hand-off and intentionally
- * includes the PR/Jira URL so the host chat can open the item. It is not sent through AiAssistant.
- */
 
 export const MAX_CONTEXT_ITEMS = 20;
 export const MAX_COMMENT_CHARS = 200;
 export const MAX_TITLE_CHARS = 140;
-/** Cap on extra clipped comments appended on the single-item card-chat path. */
 export const MAX_EXTRA_COMMENT_EXCERPTS = 3;
-/** Max user↔assistant pairs kept in a card chat thread (and resent each turn). */
 export const MAX_CHAT_TURNS = 10;
 
 export interface PromptMessage {
@@ -37,7 +25,6 @@ const SECRET_PATTERNS: RegExp[] = [
   /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g,
 ];
 
-/** Defense in depth: comment text is user-authored and could contain pasted credentials. */
 export function redactSecrets(text: string): string {
   return SECRET_PATTERNS.reduce((value, pattern) => value.replace(pattern, '[redacted]'), text);
 }
@@ -49,16 +36,11 @@ export function clip(text: string | null | undefined, max: number): string {
 
 export type DeveloperIdentity = { github: string | null; jira: string | null };
 
-/** Format the developer's GitHub/Jira identity for prompts (shared by What next and card chat). */
 export function describeIdentity(me: DeveloperIdentity): string {
   return [me.github ? `GitHub user "${me.github}"` : null, me.jira ? `Jira user "${me.jira}"` : null]
     .filter(Boolean).join(' and ') || 'the developer';
 }
 
-/**
- * Make an author name safe for use inside `author="…"` on a comment delimiter.
- * Escapes `"`, strips `<`/`>`/controls (via space), and collapses whitespace/newlines.
- */
 export function escapeAuthorAttribute(author: string | null | undefined): string {
   return Array.from(String(author ?? ''), (char) => {
     const code = char.charCodeAt(0);
@@ -118,7 +100,6 @@ function formatCommentDelimiter(author: string | null | undefined, body: string 
   return `<comment author="${escapeAuthorAttribute(author)}">${clip(body, MAX_COMMENT_CHARS)}</comment>`;
 }
 
-/** Non-PENDING review facts only (same filter as the Details panel). */
 function describeReviewFacts(pr: PullRequestSummary): string[] {
   const lines: string[] = [];
   if (pr.requestedReviewers.length > 0) {
@@ -159,7 +140,6 @@ function extraCommentSources(item: AttentionInboxItem): CommentExcerptSource[] {
     }
   }
   const task = item.jiraTask;
-  // Skip when comments are missing or explicitly unavailable; stale payloads with bodies are still usable.
   if (task?.comments?.length && task.commentState !== 'unavailable') {
     for (const comment of task.comments) {
       if (isAutomationIdentity(comment.author)) continue;
@@ -174,7 +154,6 @@ function extraCommentSources(item: AttentionInboxItem): CommentExcerptSource[] {
   return sources;
 }
 
-/** Newest-first extra excerpts from primary PR/Jira comment arrays, deduped against latest-unread. */
 function describeExtraCommentExcerpts(item: AttentionInboxItem): string[] {
   const skipIds = new Set<string>();
   if (item.prLatestUnreadComment) skipIds.add(item.prLatestUnreadComment.id);
@@ -206,7 +185,6 @@ function describeInboxItemBase(item: AttentionInboxItem, index: number, now: num
   return lines;
 }
 
-/** One compact, numbered block per inbox item (multi-item What next / Standup path). */
 export function describeInboxItem(item: AttentionInboxItem, index: number, now: number): string {
   return describeInboxItemBase(item, index, now).join('\n');
 }
@@ -239,11 +217,6 @@ function describeAcceptanceCriteria(task: JiraTask | undefined): string[] {
   return [`   Acceptance criteria: ${clip(criteria, MAX_COMMENT_CHARS)}`];
 }
 
-/**
- * Single-item card-chat descriptor: compact facts plus allow-listed reviewers,
- * non-PENDING reviews, labels, flag explanations, unread counts when >1, and a capped set of
- * extra clipped comments from the primary PR/Jira comment arrays only (never relatedPRs).
- */
 export function describeInboxItemDetailed(item: AttentionInboxItem, index: number, now: number): string {
   const lines = describeInboxItemBase(item, index, now);
   if (item.pr) {
@@ -299,10 +272,6 @@ export function buildNextStepsPrompt(items: AttentionInboxItem[], now: number, m
   }];
 }
 
-/**
- * Keep the last N user↔assistant turns. Drops a leading assistant message if trimming
- * would otherwise start mid-turn.
- */
 export function trimChatHistory(history: PromptMessage[], maxTurns = MAX_CHAT_TURNS): PromptMessage[] {
   const maxMessages = Math.max(1, maxTurns) * 2;
   const trimmed = history.length > maxMessages ? history.slice(-maxMessages) : history.slice();
@@ -310,10 +279,6 @@ export function trimChatHistory(history: PromptMessage[], maxTurns = MAX_CHAT_TU
   return trimmed;
 }
 
-/**
- * Card chatbox prompt: fresh item snapshot + guardrails as the first message, then trimmed
- * conversation history (including the latest user question). Same shape for vscodeLm and cursorCli.
- */
 export function buildChatAboutItemPrompt(
   item: AttentionInboxItem,
   history: PromptMessage[],
@@ -354,7 +319,6 @@ export interface StandupSnapshot {
   attention: AttentionInboxItem[];
 }
 
-/** Built-in templates for the editor-chat hand-off ("Continue in editor chat"). */
 export type ReviewTemplateKind = 'review' | 'summarize' | 'fixChecks' | 'draftReply' | 'planTicket';
 
 export interface ReviewMenuEntry {
@@ -362,10 +326,6 @@ export interface ReviewMenuEntry {
   label: string;
 }
 
-/**
- * Portable how-to embedded in every clipboard hand-off prompt.
- * Must work when pasted into Copilot Chat, Cursor chat, Claude, etc. — not a host-specific skill.
- */
 export const EDITOR_HANDOFF_MCP_GUIDANCE = [
   '## How to work this request',
   'You are an editor coding agent with workspace access and (when available) GitHub/Jira MCP tools.',
@@ -391,7 +351,6 @@ export const EDITOR_HANDOFF_MCP_GUIDANCE = [
   'Be concrete and actionable. Separate facts (from tools) from recommendations. Keep comment drafts short enough to paste.',
 ].join('\n');
 
-/** Default setting value / fallback for the primary "Review PR" template. Placeholders: {number} {repo} {title} {url} {status}. */
 export const DEFAULT_REVIEW_PROMPT_TEMPLATE = [
   'Review PR #{number} in {repo}: {title}',
   '{url}',
@@ -403,13 +362,11 @@ export const DEFAULT_REVIEW_PROMPT_TEMPLATE = [
   'Status: {status}',
 ].join('\n');
 
-/** Optional prior Ask AI turns to embed in an editor hand-off (clipboard) prompt. */
 export interface EditorHandoffTurn {
   role: 'user' | 'assistant';
   text: string;
 }
 
-/** Append a short DevMate card-chat transcript so the editor agent continues the same thread. */
 export function appendEditorHandoffTranscript(prompt: string, turns: readonly EditorHandoffTurn[] | undefined): string {
   if (!turns?.length) return prompt;
   const lines = turns
@@ -420,7 +377,6 @@ export function appendEditorHandoffTranscript(prompt: string, turns: readonly Ed
   return `${prompt.trim()}\n\nConversation so far (from DevMate Ask AI — continue from here):\n${lines.join('\n')}`;
 }
 
-/** Template menu entries for a card (used by tests and any non-UI callers). */
 export function reviewMenuEntries(item: AttentionInboxItem): ReviewMenuEntry[] {
   const entries: ReviewMenuEntry[] = [];
   const pr = primaryReviewPr(item);
@@ -446,10 +402,6 @@ export function reviewMenuEntries(item: AttentionInboxItem): ReviewMenuEntry[] {
   return entries;
 }
 
-/**
- * Build a short prompt for the host editor chat (Copilot / Cursor / paste).
- * Unlike in-dashboard prompts, this intentionally includes the item URL and MCP guidance.
- */
 export function buildReviewPrompt(
   item: AttentionInboxItem,
   template: ReviewTemplateKind | string = 'review',
@@ -532,7 +484,6 @@ export function buildReviewPrompt(
   }
 
   if (kind === 'draftReply') {
-    // Prefer unread when both apply; otherwise use the awaiting-reply excerpt.
     const comment = item.prLatestUnreadComment
       ?? item.jiraLatestUnreadComment
       ?? item.prLatestAwaitingComment
