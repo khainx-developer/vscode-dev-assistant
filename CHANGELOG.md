@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1 — 2026-12-08
+
+### Improved
+- **Webview UI** — the sidebar, Daily Tasks dashboard, and developer tool panels are rebuilt on a component-based UI (Preact + TypeScript). Layout, actions, and settings match 0.5.0; background refreshes and the status clock are less likely to reset scroll position, open cards, snooze menus, or half-filled Setup fields.
+- **Extension packaging** — each webview bundle is size-checked before release so the in-editor UI stays lightweight.
+
 ## 0.5.0 — 2026-11-28
 
 ### New
