@@ -59,7 +59,6 @@ function isCancelled(token: AiCancellation | undefined): boolean {
 
 const FAILED_CHECK_CONCLUSION = /\bconclusion\s+(failure|timed_out|cancelled)\b/i;
 
-/** Failed checks without a log excerpt must store confidence low, regardless of the model. */
 export function hasFailedCheckWithoutLogExcerpt(evidence: EvidenceBundle): boolean {
   return evidence.items.some(
     (item) => item.kind === 'check' && FAILED_CHECK_CONCLUSION.test(item.text),
@@ -76,10 +75,6 @@ function applyConfidenceCap(analysis: Analysis, evidence: EvidenceBundle): Analy
   return { ...analysis, confidence: 'low' };
 }
 
-/**
- * Evidence → AI → validate → retry once → cache.
- * Pure orchestration over ports (no vscode). One analysis at a time.
- */
 export class AnalysisService {
   private chain: Promise<unknown> = Promise.resolve();
   private analysesRun = 0;

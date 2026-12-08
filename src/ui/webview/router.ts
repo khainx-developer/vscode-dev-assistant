@@ -2,10 +2,6 @@ import * as vscode from 'vscode';
 import type { DashboardSession, SessionSurface } from '../../app/dashboardSession';
 import type { SessionCommand, WebviewCommand } from '../../shared/messages';
 
-/**
- * One router per webview surface: navigation commands are handled here, everything else is a
- * session command (GitHub, Jira, attention, AI).
- */
 export function routeWebviewCommand(
   message: WebviewCommand,
   session: DashboardSession,

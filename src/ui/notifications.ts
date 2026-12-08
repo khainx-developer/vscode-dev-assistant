@@ -5,11 +5,6 @@ import type { AttentionInboxItem } from '../services/attention/attentionInboxBui
 
 const SETTING = 'devMateKit.notifications.enabled';
 
-/**
- * Native toast when a background refresh finds new attention items. One toast per refresh —
- * several new items are batched into "N items need your attention". VS Code's own
- * Do-Not-Disturb mode suppresses these like any other notification.
- */
 export class AttentionNotifier implements vscode.Disposable {
   private readonly subscription: vscode.Disposable;
 

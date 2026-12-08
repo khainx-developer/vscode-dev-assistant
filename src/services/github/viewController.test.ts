@@ -397,7 +397,6 @@ suite('GitHubViewController', () => {
   });
 
   test('refresh_awaitingReply_considersConversationAndInlineReviewComments', async () => {
-    // Fake adapter already merged conversation + inline into pr.comments (adapter unit covers fetch).
     const pr = makePr({
       repoKey: 'o/r',
       number: 9,

@@ -20,11 +20,6 @@ const DEFAULT_DEPS: ChatHandoffDeps = {
   },
 };
 
-/**
- * Copies an editor-chat hand-off prompt to the clipboard with toast feedback.
- * Host chat command IDs (VS Code / Cursor) are unverified, so clipboard is the primary path —
- * paste into Copilot Chat, Cursor chat, or any MCP-capable agent.
- */
 export class ChatHandoff {
   private readonly deps: ChatHandoffDeps;
 

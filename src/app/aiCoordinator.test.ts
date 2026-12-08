@@ -187,7 +187,6 @@ function fakeLm(replies: string[]): LanguageModelClient {
   } as unknown as LanguageModelClient;
 }
 
-/** LM that holds each sendRequest until release(); cancel rejects so AnalysisService returns cancelled. */
 function gatedLm(): {
   client: LanguageModelClient;
   waitForCall(): Promise<void>;

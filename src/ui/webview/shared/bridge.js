@@ -1,4 +1,3 @@
-// Webview ↔ extension-host bridge. Message shapes are defined in src/shared/messages.ts.
 
 // eslint-disable-next-line no-undef
 const vscode = acquireVsCodeApi();
@@ -14,7 +13,6 @@ export function onMessage(handler) {
   });
 }
 
-/** Per-webview UI state (selected tab, expanded sections…) that survives reloads. */
 export function loadUiState(defaults) {
   try {
     return { ...defaults, ...(vscode.getState() || {}) };
@@ -27,7 +25,6 @@ export function saveUiState(state) {
   try {
     vscode.setState(state);
   } catch {
-    // Persisting UI state is a convenience only.
   }
 }
 

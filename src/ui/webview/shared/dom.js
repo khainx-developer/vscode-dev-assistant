@@ -1,4 +1,3 @@
-// Small DOM helpers shared by every DevMate webview.
 
 export function esc(value) {
   return String(value ?? '')
@@ -9,7 +8,6 @@ export function esc(value) {
     .replace(/'/g, '&#39;');
 }
 
-/** Attribute string from an object; falsy values are skipped, `true` renders a bare attribute. */
 export function attrs(map) {
   return Object.entries(map)
     .filter(([, value]) => value !== false && value !== null && value !== undefined)
@@ -49,11 +47,6 @@ export function plural(count, one, many) {
   return `${count} ${count === 1 ? one : many || `${one}s`}`;
 }
 
-/**
- * Replace a container's markup while keeping what the user is doing: typed-but-unsent input
- * values (fields marked `data-keep-value`), focus and caret position. Field ids listed in `fresh`
- * take the newly rendered value instead (e.g. after a successful "Add", or when starting an edit).
- */
 export function renderPreserving(container, html, fresh = new Set()) {
   const values = new Map();
   container.querySelectorAll('input[id], textarea[id], select[id]').forEach((field) => {
@@ -82,16 +75,11 @@ export function renderPreserving(container, html, fresh = new Set()) {
       try {
         target.setSelectionRange(selection[0], selection[1]);
       } catch {
-        // Not a text field.
       }
     }
   }
 }
 
-/**
- * Event delegation: clicks (and Enter/Space on role="button") on any `[data-action]` element
- * call `handlers[action](element, event)`.
- */
 export function delegate(root, handlers) {
   const run = (element, event) => {
     const action = element.getAttribute('data-action');

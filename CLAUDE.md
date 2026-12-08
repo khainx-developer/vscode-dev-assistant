@@ -26,6 +26,7 @@ types and webview message contracts. Details: `.claude/rules/architecture.md`.
 - DevMate never stores Anthropic/OpenAI API keys and never picks an AI model by default.
 - AI features are opt-in; anything that sends item data to a model must stay behind the settings gate.
 - No inline `style` attributes in webviews (strict CSP); use `--vscode-*` tokens.
+- **No code comments.** Do not write comments (`//`, `/* */`, JSDoc) in source files; make names and structure carry the meaning. Only `eslint-disable`/`@ts-*` directives are allowed, and only when unavoidable.
 
 ## Conventions
 - Every new module gets a sibling `*.test.ts` when it has logic.

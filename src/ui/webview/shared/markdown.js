@@ -1,5 +1,3 @@
-// Minimal, safe Markdown renderer for AI output: headings, bold/italic, inline code, bullet and
-// numbered lists, paragraphs. Input is escaped first, so model output can never inject markup.
 import { esc } from './dom.js';
 
 function inline(text) {

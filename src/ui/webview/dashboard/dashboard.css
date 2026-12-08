@@ -14,14 +14,14 @@ body {
   gap: 16px;
 }
 
-/* Header */
+
 .page-header { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
 .title-block { flex: 1; min-width: 220px; }
 .page-header h1 { font-size: 1.5em; font-weight: 600; margin: 0 0 2px; }
 .page-header p { margin: 0; }
 .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-/* Callouts */
+
 .callouts { display: flex; flex-direction: column; gap: 6px; }
 .callout {
   display: flex;
@@ -35,7 +35,7 @@ body {
 .callout > .icon { color: var(--dm-info); }
 .callout-text { flex: 1; min-width: 0; }
 
-/* Welcome */
+
 .welcome {
   border: 1px solid var(--dm-border);
   border-radius: var(--dm-radius-lg);
@@ -51,7 +51,7 @@ body {
 .welcome-icon { color: var(--dm-info); }
 .center { justify-content: center; }
 
-/* Stat tiles (filters) */
+
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
 .tile {
   display: flex;
@@ -76,7 +76,7 @@ body {
 .tile.danger .tile-value { color: var(--dm-danger); }
 .tile-sub { font-size: 0.82em; color: var(--dm-muted); }
 
-/* Sections */
+
 .section-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .section-head h2, .section-head h3 { margin: 0; display: flex; align-items: center; gap: 6px; }
 .section-head h2 { font-size: 1.1em; font-weight: 600; }
@@ -133,7 +133,7 @@ body {
 }
 .item.item-flash { animation: item-flash 1.1s ease-out; }
 
-/* Item extras */
+
 .related-list { display: flex; flex-direction: column; gap: 6px; }
 .related {
   display: flex;
@@ -173,7 +173,7 @@ body {
 }
 .snoozed-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* AI card */
+
 .ai-card {
   border: 1px solid var(--dm-border);
   border-left: 3px solid var(--dm-info);
@@ -186,7 +186,7 @@ body {
 .ai-body { margin-top: 6px; }
 .ai-foot { margin: 8px 0 0; }
 
-/* Per-card analysis (What to do) */
+
 .analysis-panel {
   margin-top: 8px;
   padding: 8px 10px;
@@ -262,7 +262,7 @@ body {
 }
 .analysis-foot { margin-top: 2px; }
 
-/* Per-card chatbox */
+
 .card-chat {
   margin-top: 10px;
   padding: 10px 12px;

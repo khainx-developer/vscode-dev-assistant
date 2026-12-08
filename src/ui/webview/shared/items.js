@@ -1,12 +1,9 @@
-// Renderers for attention items, pull requests and Jira tickets, shared by the dashboard and
-// the sidebar Home tab. Reason wording comes from the same table the AI prompts use.
 import { isAutomationIdentity } from '../../../services/attention/commentAttention';
 import { REASON_LABELS } from '../../../services/attention/reasonLabels';
 import { attrs, esc, relativeTime } from './dom.js';
 import { icon } from './icons.js';
 import { renderMarkdown } from './markdown.js';
 
-/** Prefer unread excerpt when both apply; otherwise show the awaiting-reply excerpt. */
 function jiraCommentForCard(item) {
   if (item.jiraLatestUnreadComment) return { comment: item.jiraLatestUnreadComment, prefix: 'Jira · ' };
   if (item.jiraLatestAwaitingComment) return { comment: item.jiraLatestAwaitingComment, prefix: 'Jira · ' };
@@ -72,7 +69,6 @@ function reasonChips(reasons, counts = {}) {
   }).join('');
 }
 
-/** Latest review per author (same convention as attentionEngine.classifyReviewState). */
 function latestReviewsByAuthor(reviews) {
   const latestByAuthor = new Map();
   for (const review of reviews || []) {
@@ -84,7 +80,6 @@ function latestReviewsByAuthor(reviews) {
   return [...latestByAuthor.values()];
 }
 
-/** Approver names whose latest review is APPROVED. Empty when none. */
 export function approvedReviewers(pr) {
   return latestReviewsByAuthor(pr?.reviews)
     .filter((review) => review.state === 'APPROVED')
@@ -92,7 +87,6 @@ export function approvedReviewers(pr) {
     .filter(Boolean);
 }
 
-/** Compact approval label: `alice approved`, `alice, bob approved`, or `alice, bob +1 approved`. */
 export function approvalChipLabel(approvers) {
   if (!approvers.length) return '';
   if (approvers.length === 1) return `${approvers[0]} approved`;
@@ -100,7 +94,6 @@ export function approvalChipLabel(approvers) {
   return `${approvers[0]}, ${approvers[1]} +${approvers.length - 2} approved`;
 }
 
-/** Draft + CI + approval chips. Skips the CI chip when a reason chip already says the checks are failing. */
 export function prStatusChips(pr, reasons = []) {
   let html = '';
   if (pr.draft) html += chip('Draft');
@@ -156,7 +149,6 @@ function quote(author, body, prefix = '') {
   return `<div class="item-quote"><strong>${esc(prefix)}${esc(author)}:</strong> ${esc(text.length > 220 ? `${text.slice(0, 220)}…` : text)}</div>`;
 }
 
-/** Small linked keys for issues blocking this ticket (jira-blocked). */
 function blockedByKeys(task) {
   const blockers = task?.blockedBy || [];
   if (!blockers.length) return '';
@@ -216,7 +208,6 @@ function relatedPrBlock(related, ctx, extraActions = '') {
   </div>`;
 }
 
-/** Full attention card (dashboard). */
 export function renderAttentionItem(item, ctx, ui) {
   const task = item.jiraTask;
   const pr = item.pr;
@@ -244,12 +235,9 @@ export function renderAttentionItem(item, ctx, ui) {
   ].join('');
   const blockedByHtml = task ? blockedByKeys(task) : '';
 
-  // Keep Open PR + Open in Jira on one row: when PRs are in related blocks, put the
-  // Jira button beside the first Open PR instead of on the secondary actions row.
   const jiraOnRelated = !!(task && related.length);
   const analysisEntry = ui.analysis?.[item.key];
   const analyzing = analysisEntry?.status === 'analyzing';
-  // Unlocked only after the user clicks Analyze on this card (auto snapshot does not unlock).
   const unlocked = !!ui.analysisUnlocked?.[item.key];
   const detailOpen = !!ui.analysisDetailOpen?.[item.key];
   const hasStoredAnalysis = analysisEntry?.status === 'ready' || analysisEntry?.status === 'stale';
@@ -392,10 +380,6 @@ function analysisActionRow(action, itemKey, index, actionStatus) {
   </div>`;
 }
 
-/**
- * Card analysis detail. Auto-analysis may fill `ui.analysis` for Next actions, but the
- * panel stays hidden until the user clicks Analyze (`analysisUnlocked` + `analysisDetailOpen`).
- */
 function analysisPanel(item, ui) {
   if (!ui.aiEnabled) return '';
   if (!ui.analysisUnlocked?.[item.key] || !ui.analysisDetailOpen?.[item.key]) return '';
@@ -473,7 +457,6 @@ function analysisPanel(item, ui) {
   </div>`;
 }
 
-/** One-line attention row (sidebar Home). */
 export function renderCompactItem(item) {
   const task = item.jiraTask;
   const pr = item.pr;
@@ -498,7 +481,6 @@ export function renderCompactItem(item) {
   </div>`;
 }
 
-/** Pull request row for My PRs / Team PRs. */
 export function renderPrItem(attentionItem, ui) {
   const pr = attentionItem.pr;
   const key = `pr:${pr.repoKey}#${pr.number}`;
@@ -524,7 +506,6 @@ export function renderPrItem(attentionItem, ui) {
   </article>`;
 }
 
-/** Jira row for the saved-query lists. */
 export function renderJiraItem(task, ui) {
   const key = `jira:${task.key}`;
   const expanded = !!ui.expanded[key];

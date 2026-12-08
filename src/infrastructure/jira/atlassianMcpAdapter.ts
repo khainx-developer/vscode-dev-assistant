@@ -39,7 +39,6 @@ type SearchJqlIssueLink = {
   outwardIssue?: SearchJqlLinkedIssue;
 };
 
-// Flagged / Impediment field id from the Jira Field Spike (docs/backlog.md). Hard-coded — no setting.
 const JIRA_FLAGGED_FIELD = 'customfield_10021';
 
 type SearchJqlIssue = {
@@ -53,7 +52,6 @@ type SearchJqlIssue = {
     description?: unknown;
     subtasks?: SearchJqlSubtask[];
     issuelinks?: SearchJqlIssueLink[];
-    /** Spike: `[{value:"Impediment",id:"10019"}]` when flagged. */
     customfield_10021?: unknown;
   };
 };
@@ -123,10 +121,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-// Every Atlassian MCP tool result is the SDK's raw CallToolResult shape
-// (`{ content: [{ type: 'text', text: '<json>' }] }`), not the already-parsed payload — confirmed
-// live (DecisionLog.md, "resources.find is not a function"). Unwrap+parse that text here rather
-// than casting the raw result directly, which is the bug TASK-009's own risk note anticipated.
 function parseToolResultText<T>(result: unknown): T {
   const toolResult = result as { isError?: boolean; content?: Array<{ type?: string; text?: string }> };
   const content = toolResult?.content;
@@ -210,7 +204,6 @@ export function flattenAdf(value: unknown): string {
     : content;
 }
 
-/** Normalize a Jira description/body: string as-is, ADF flattened, anything else empty. */
 export function normalizeDescription(value: unknown): string {
   if (value == null) return '';
   if (typeof value === 'string') return value;
@@ -220,10 +213,6 @@ export function normalizeDescription(value: unknown): string {
   return '';
 }
 
-/**
- * Prefer an optional custom-field value (string/ADF) when present; else the
- * `## Acceptance Criteria` section in the description; else the full description.
- */
 export function extractAcceptanceCriteria(description: unknown, customField?: unknown): string {
   if (customField !== undefined && customField !== null && !Array.isArray(customField)) {
     const fromCustom = normalizeDescription(customField).trim();
@@ -316,10 +305,6 @@ function mapStatusCategory(
   return { key, name };
 }
 
-/**
- * True for the inward ("is blocked by") side of a Blocks-style link.
- * Matches via type.inward / type.name wording; does not rely on one exact string.
- */
 function isBlockedByLink(link: SearchJqlIssueLink): boolean {
   if (!link.inwardIssue) return false;
   const inward = typeof link.type?.inward === 'string' ? link.type.inward.trim().toLowerCase() : '';
@@ -331,7 +316,6 @@ function isBlockedByLink(link: SearchJqlIssueLink): boolean {
 
 function mapBlockedByIssue(siteUrl: string, linked: SearchJqlLinkedIssue): JiraBlockedByIssue | null {
   if (typeof linked.key !== 'string' || !linked.key.trim()) return null;
-  // MCP may trim linked-issue fields; keep the key so the ticket still flags.
   const summary = typeof linked.fields?.summary === 'string' ? linked.fields.summary : '';
   const statusName = typeof linked.fields?.status?.name === 'string' ? linked.fields.status.name : '';
   const statusCategory = mapStatusCategory(linked.fields?.status);
@@ -344,7 +328,6 @@ function mapBlockedByIssue(siteUrl: string, linked: SearchJqlLinkedIssue): JiraB
   };
 }
 
-/** Missing or malformed issuelinks → empty list; never throws. */
 function mapBlockedBy(siteUrl: string, issuelinks: SearchJqlIssueLink[] | undefined): JiraBlockedByIssue[] {
   if (!Array.isArray(issuelinks)) return [];
   const blockers: JiraBlockedByIssue[] = [];
@@ -357,7 +340,6 @@ function mapBlockedBy(siteUrl: string, issuelinks: SearchJqlIssueLink[] | undefi
   return blockers;
 }
 
-/** Any non-empty array counts as flagged; missing, null, or malformed → false; never throws. */
 function mapFlagged(value: unknown): boolean {
   return Array.isArray(value) && value.length > 0;
 }

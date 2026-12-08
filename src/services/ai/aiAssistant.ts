@@ -8,13 +8,11 @@ import {
   type StandupSnapshot,
 } from './prompts';
 
-/** Minimal cancellation shape; `vscode.CancellationToken` satisfies it structurally. */
 export interface AiCancellation {
   readonly isCancellationRequested: boolean;
   onCancellationRequested(listener: () => unknown): { dispose(): unknown };
 }
 
-/** Port implemented by `infrastructure/ai/languageModelClient.ts` and `cursorCliClient.ts`. */
 export interface LanguageModelPort {
   listModels(): Promise<ChatModelInfo[]>;
   sendRequest(
@@ -25,7 +23,6 @@ export interface LanguageModelPort {
   ): Promise<string>;
 }
 
-/** Optional status probe used when provider is `cursorCli`. */
 export interface CursorCliPort extends LanguageModelPort {
   getStatus(): Promise<{ available: boolean; authenticated: boolean }>;
 }
@@ -74,7 +71,6 @@ export interface AiAssistantPorts {
   cursorCli: CursorCliPort;
 }
 
-/** DevMate's AI use-cases. Pure orchestration over ports — testable without a VS Code window. */
 export class AiAssistant {
   constructor(
     private readonly ports: AiAssistantPorts,
@@ -111,7 +107,6 @@ export class AiAssistant {
     if (configured) {
       return configured;
     }
-    // Cursor CLI accepts free-form --model ids that may not appear in the listed set.
     if (this.provider === 'cursorCli') {
       return { id: saved, name: saved, vendor: 'cursor-cli', family: saved };
     }
@@ -134,10 +129,6 @@ export class AiAssistant {
     return this.run(buildStandupPrompt(snapshot, now), options);
   }
 
-  /**
-   * Multi-turn Q&A about one card. `history` is the conversation so far (including the latest
-   * user question). Snapshot + guardrails are rebuilt each call so answers stay fresh.
-   */
   chatAboutItem(
     item: AttentionInboxItem,
     history: PromptMessage[],

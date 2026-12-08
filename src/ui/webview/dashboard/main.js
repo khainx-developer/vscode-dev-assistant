@@ -1,4 +1,3 @@
-// Daily Tasks dashboard (editor panel). Attention Inbox first; everything else one click away.
 import './dashboard.css';
 import {
   NEXT_ACTIONS_DEFAULT_LIMIT,
@@ -18,7 +17,6 @@ let inbox = null;
 let status = null;
 let ai = null;
 let menuKey = null;
-/** Per-card analysis UI state: { status, analysis?, reason? }. Not persisted. */
 let analysisByKey = {};
 
 const ui = loadUiState({
@@ -29,9 +27,7 @@ const ui = loadUiState({
   open: { snoozed: false, nextActions: true },
   nextActionsShowAll: false,
   expanded: {},
-  /** Keys the user has Analyze'd — card detail stays hidden until then. */
   analysisUnlocked: {},
-  /** Keys whose analysis panel is currently expanded on the card. */
   analysisDetailOpen: {},
 });
 
@@ -49,7 +45,6 @@ function persist() {
   saveUiState(ui);
 }
 
-// ── Derived data ──────────────────────────────────────────────────────────
 
 function githubSignedIn() {
   const kind = status?.github?.kind;
@@ -95,7 +90,6 @@ function jiraGroups() {
   });
 }
 
-// ── Pieces ────────────────────────────────────────────────────────────────
 
 function monitoringPaused() {
   return status?.monitoringEnabled === false;
@@ -283,7 +277,6 @@ function nextActionRowHtml(row) {
 }
 
 function nextActionsSection(visibleItems) {
-  // Backend on + explicit model — never invent a default for Next actions.
   if (!ai || ai.provider === 'none' || !ai.selectedModelId) return '';
 
   const open = ui.open.nextActions !== false;
@@ -449,7 +442,6 @@ function everythingElse() {
   </section>`;
 }
 
-// ── Render ────────────────────────────────────────────────────────────────
 
 function render() {
   if (!status) {
@@ -463,7 +455,6 @@ function render() {
   renderPreserving(app, html);
 }
 
-// ── Events ────────────────────────────────────────────────────────────────
 
 delegate(app, {
   refresh: () => post({ command: 'session.refreshAll' }),
@@ -499,7 +490,6 @@ delegate(app, {
     if (!card) return;
     card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     card.classList.remove('item-flash');
-    // Force reflow so re-adding the class retriggers the animation.
     void card.offsetWidth;
     card.classList.add('item-flash');
     window.setTimeout(() => card.classList.remove('item-flash'), 1200);
@@ -691,7 +681,6 @@ function scheduleRender() {
   });
 }
 
-// Keep relative times fresh.
 setInterval(() => {
   if (!document.hidden && !menuKey) render();
 }, 60 * 1000);

@@ -2,7 +2,6 @@ import type { AttentionInboxItem, AttentionReason } from '../attention/attention
 
 export const AUTO_ANALYSIS_BACKOFF_MS = 30 * 60 * 1000;
 
-/** Reasons that qualify for automatic analysis even when priority is not urgent. */
 export const IMPORTANT_AUTO_REASONS: ReadonlySet<AttentionReason> = new Set([
   'pr-unread-comment',
   'jira-unread-comment',
@@ -15,10 +14,8 @@ export const IMPORTANT_AUTO_REASONS: ReadonlySet<AttentionReason> = new Set([
 
 export interface PlanAutoAnalysisInput {
   items: readonly AttentionInboxItem[];
-  /** True when a card-ready view exists for the item's current state hash. */
   hasCachedView: (item: AttentionInboxItem) => boolean;
   snoozedKeys: ReadonlySet<string>;
-  /** Epoch ms of the last failed automatic attempt for this item, if any. */
   lastAutoFailureAt: (item: AttentionInboxItem) => number | undefined;
   maxAutoPerRefresh: number;
   now?: number;
@@ -31,11 +28,6 @@ export function isImportantForAutoAnalysis(item: AttentionInboxItem): boolean {
   return item.reasons.some((reason) => IMPORTANT_AUTO_REASONS.has(reason));
 }
 
-/**
- * Picks inbox items for automatic analysis: important, not snoozed, no cached view
- * for the current hash, outside the failure backoff window. Highest priority first,
- * capped at maxAutoPerRefresh.
- */
 export function planAutoAnalysis(input: PlanAutoAnalysisInput): AttentionInboxItem[] {
   const now = input.now ?? Date.now();
   const cap = Math.max(0, Math.floor(input.maxAutoPerRefresh));

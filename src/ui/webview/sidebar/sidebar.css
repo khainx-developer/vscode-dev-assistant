@@ -7,7 +7,7 @@ body {
 
 #app { padding: 0 12px 16px; }
 
-/* Tabs */
+
 .tabs {
   position: sticky;
   top: 0;
@@ -47,7 +47,7 @@ body {
   color: var(--vscode-activityBarBadge-foreground, var(--vscode-badge-foreground));
 }
 
-/* Home */
+
 .home { display: flex; flex-direction: column; gap: 10px; }
 .pills { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .nudge {
@@ -121,7 +121,7 @@ body {
 .welcome p { margin: 0; color: var(--dm-muted); }
 .welcome-mark { color: var(--dm-info); }
 
-/* Tools */
+
 .tools { display: flex; flex-direction: column; gap: 10px; }
 .search { position: relative; }
 .search > .icon { position: absolute; left: 7px; top: 50%; transform: translateY(-50%); color: var(--dm-muted); }
@@ -176,7 +176,7 @@ body {
 .tool-title { font-weight: 600; }
 .tool-desc { color: var(--dm-muted); font-size: 0.9em; }
 
-/* Setup */
+
 .setup { display: flex; flex-direction: column; gap: 12px; }
 .progress-head { display: flex; flex-direction: column; gap: 6px; }
 .progress { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--dm-fg) 12%, transparent); overflow: hidden; }

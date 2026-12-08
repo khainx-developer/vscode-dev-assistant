@@ -29,21 +29,17 @@ import type {
 } from '../shared/messages';
 import type { AppServices } from './container';
 
-/** A webview (sidebar or dashboard panel) attached to the session. */
 export interface SessionSurface {
   readonly visible: boolean;
   postMessage(message: HostEvent): Thenable<boolean>;
 }
 
-/** Commands the session forwards to the AI coordinator (set after construction to avoid a cycle). */
 export interface AiCommandHandler {
   handleCommand(message: SessionCommand): Promise<void> | void;
   replay(surface: SessionSurface): void;
   selectedModelName(): string | null;
   cliStatus(): { available: boolean; authenticated: boolean };
-  /** After inbox recompute: plan and run automatic analyses when enabled. */
   onInboxRecomputed(): void | Promise<void>;
-  /** Cancel in-flight analysis (user or automatic), e.g. on sign-out. */
   cancelAnalysisWork(): void;
 }
 
@@ -52,11 +48,9 @@ const NOTIFICATIONS_SETTING = 'devMateKit.notifications.enabled';
 const BACKGROUND_SETTING = 'devMateKit.refresh.background';
 const MONITORING_SETTING = 'devMateKit.monitoring.enabled';
 const WORKING_HOURS_SECTION = 'devMateKit.monitoring.workingHours';
-/** setTimeout is safe well below this; reschedule if the next boundary is farther. */
 const WORKING_HOURS_TIMER_MAX_MS = 24 * 60 * 60 * 1000;
 const PAUSED_MESSAGE = 'DevMate: Monitoring is paused. Resume to connect again.';
 
-/** Commands that open a browser / update local prefs only — allowed while monitoring is paused. */
 const PAUSED_ALLOWED_COMMANDS = new Set([
   'github.openPr',
   'github.openComment',
@@ -67,12 +61,6 @@ const PAUSED_ALLOWED_COMMANDS = new Set([
   'jira.removeTeamMember',
 ]);
 
-/**
- * Single shared session for GitHub + Jira + the Attention Inbox, used by both the sidebar and
- * the dashboard panel. It owns exactly one GitHub controller and one Jira controller (which in
- * turn call the protected MCP/OAuth stack unchanged), merges their state into the inbox,
- * applies snoozes, and fans every update out to all attached webviews.
- */
 export class DashboardSession implements vscode.Disposable {
   readonly github: GitHubViewController;
   readonly jira: JiraViewController;
@@ -96,9 +84,7 @@ export class DashboardSession implements vscode.Disposable {
   private readonly changeEmitter = new vscode.EventEmitter<void>();
   private readonly newItemsEmitter = new vscode.EventEmitter<AttentionInboxItem[]>();
 
-  /** Fires whenever inbox or connection status changes. */
   readonly onDidChange = this.changeEmitter.event;
-  /** Fires after a background refresh finds inbox items that were not there before. */
   readonly onDidFindNewItems = this.newItemsEmitter.event;
 
   constructor(private readonly services: AppServices) {
@@ -141,7 +127,6 @@ export class DashboardSession implements vscode.Disposable {
           if (event.affectsConfiguration(WORKING_HOURS_SECTION)) {
             this.scheduleWorkingHoursTimer();
           }
-          // Resuming (or turning background back on) should kick a refresh once the timer restarts.
           if (!wasVisible && this.lastCompositeVisible) void this.refreshAll({ notify: false });
         }
         if (event.affectsConfiguration('devMateKit.ai') || event.affectsConfiguration(NOTIFICATIONS_SETTING)) {
@@ -158,15 +143,10 @@ export class DashboardSession implements vscode.Disposable {
     );
   }
 
-  /**
-   * Effective monitoring: manual toggle AND (when configured) inside working hours.
-   * Manual pause always wins; this never writes `monitoring.enabled`.
-   */
   isMonitoringEnabled(): boolean {
     return this.isManuallyMonitoringEnabled() && isWithinWorkingHours(new Date(), this.readWorkingHoursConfig());
   }
 
-  /** Raw `devMateKit.monitoring.enabled` — unchanged by the working-hours schedule. */
   isManuallyMonitoringEnabled(): boolean {
     return vscode.workspace.getConfiguration().get<boolean>(MONITORING_SETTING, true);
   }
@@ -178,8 +158,6 @@ export class DashboardSession implements vscode.Disposable {
     }
     await vscode.workspace.getConfiguration('devMateKit.monitoring')
       .update('enabled', enabled, vscode.ConfigurationTarget.Global);
-    // onDidChangeConfiguration handles scheduler + status; ensure a refresh on resume even if
-    // the event races after we already flipped lastCompositeVisible.
     if (enabled) void this.refreshAll({ notify: false });
   }
 
@@ -194,12 +172,10 @@ export class DashboardSession implements vscode.Disposable {
     this.publishStatus();
   }
 
-  /** Recompute Setup checklist (e.g. after CLI probe or AI provider change). */
   refreshSetupStatus(): void {
     this.publishStatus();
   }
 
-  // ── Surfaces ────────────────────────────────────────────────────────────
 
   attach(surface: SessionSurface): vscode.Disposable {
     this.surfaces.add(surface);
@@ -210,7 +186,6 @@ export class DashboardSession implements vscode.Disposable {
     });
   }
 
-  /** A surface finished loading (or became visible): replay state, refresh if stale. */
   surfaceReady(surface: SessionSurface): void {
     if (this.githubState) void surface.postMessage({ command: 'github.state', state: this.githubState });
     if (this.jiraState) void surface.postMessage({ command: 'jira.state', state: this.jiraState });
@@ -231,7 +206,6 @@ export class DashboardSession implements vscode.Disposable {
     }
   }
 
-  // ── Read models ─────────────────────────────────────────────────────────
 
   getGitHubState(): GitHubViewState | null {
     return this.githubState;
@@ -249,7 +223,6 @@ export class DashboardSession implements vscode.Disposable {
     return this.inboxState;
   }
 
-  /** Active + snoozed items, for lookups by key (e.g. analysis / card chat). */
   findItem(key: string): AttentionInboxItem | undefined {
     return (this.allItems ?? []).find((item) => item.key === key || item.key.split('|')[0] === key);
   }
@@ -262,7 +235,6 @@ export class DashboardSession implements vscode.Disposable {
     return this.githubState !== null && this.jiraState !== null;
   }
 
-  // ── Commands ────────────────────────────────────────────────────────────
 
   async handleCommand(message: SessionCommand): Promise<void> {
     const command = message.command;
@@ -320,7 +292,6 @@ export class DashboardSession implements vscode.Disposable {
     }
   }
 
-  /** Refresh both providers in parallel; concurrent callers share one in-flight refresh. */
   refreshAll(options: { notify: boolean }): Promise<void> {
     if (!this.isMonitoringEnabled()) return Promise.resolve();
     if (this.refreshInFlight) return this.refreshInFlight;
@@ -344,7 +315,6 @@ export class DashboardSession implements vscode.Disposable {
     if (Date.now() - this.lastFullRefreshAt > STALE_AFTER_MS) void this.refreshAll({ notify: false });
   }
 
-  // ── Internals ───────────────────────────────────────────────────────────
 
   private onControllerMessage(message: GitHubOutgoingMessage | JiraOutgoingMessage): Thenable<boolean> {
     if (message.command === 'github.state') {
@@ -361,8 +331,6 @@ export class DashboardSession implements vscode.Disposable {
     if (message.command === 'github.state' || message.command === 'jira.state') {
       this.recompute();
       if (!this.refreshInFlight && !this.anyControllerRefreshing()) {
-        // Settle the baseline after user-driven changes (e.g. adding a repo) so the next
-        // background refresh doesn't announce everything that change brought in.
         void this.updateNotificationBaseline(false);
       }
     }
@@ -484,7 +452,6 @@ export class DashboardSession implements vscode.Disposable {
     }
   }
 
-  /** The scheduler polls while any surface is visible, or always when background refresh is on. */
   private visibilityHost(): RefreshVisibilityHost {
     const isVisible = (): boolean => this.lastCompositeVisible;
     return {
@@ -505,10 +472,6 @@ export class DashboardSession implements vscode.Disposable {
     });
   }
 
-  /**
-   * Persist working-hours prefs from the Setup UI. Partial updates merge with the current
-   * normalized config; invalid times fall back via normalizeWorkingHoursConfig.
-   */
   private async setWorkingHours(patch: {
     enabled?: boolean;
     days?: WorkingHoursConfig['days'];
@@ -527,7 +490,6 @@ export class DashboardSession implements vscode.Disposable {
     await section.update('days', [...next.days], vscode.ConfigurationTarget.Global);
     await section.update('start', next.start, vscode.ConfigurationTarget.Global);
     await section.update('end', next.end, vscode.ConfigurationTarget.Global);
-    // onDidChangeConfiguration republishes status + reschedules the boundary timer.
   }
 
   private clearWorkingHoursTimer(): void {

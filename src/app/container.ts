@@ -15,7 +15,6 @@ import { AnalysisStore } from '../infrastructure/analysis/analysisStore';
 import { DashboardSession } from './dashboardSession';
 import { AiCoordinator, type AiUiHooks } from './aiCoordinator';
 
-/** Every long-lived service, built once per activation. */
 export interface AppServices {
   context: vscode.ExtensionContext;
   output: vscode.OutputChannel;

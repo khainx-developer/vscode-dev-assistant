@@ -47,7 +47,7 @@ export type CheckStatus = 'SUCCESS' | 'FAILURE' | 'PENDING' | 'ERROR' | 'EXPECTE
 export type MergeableStatus = 'MERGEABLE' | 'CONFLICTING' | 'UNKNOWN';
 
 export interface PullRequestSummary {
-  repoKey: string; // "owner/repo"
+  repoKey: string;
   number: number;
   title: string;
   headRef?: string;

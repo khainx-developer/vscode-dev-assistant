@@ -18,7 +18,6 @@ const watchPlugin = {
   },
 };
 
-/** Extension host bundle (Node). */
 const extensionBuild = {
   entryPoints: ['src/extension.ts'],
   bundle: true,
@@ -33,10 +32,6 @@ const extensionBuild = {
   plugins: [watchPlugin],
 };
 
-/**
- * Webview bundles (browser). Each entry imports its own CSS, so esbuild emits
- * dist/webview/<name>.js and dist/webview/<name>.css — loaded by src/ui/webview/html.ts.
- */
 const webviewBuild = {
   entryPoints: {
     dashboard: 'src/ui/webview/dashboard/main.js',

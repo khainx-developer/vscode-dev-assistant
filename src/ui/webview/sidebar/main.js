@@ -1,4 +1,3 @@
-// Activity-bar sidebar: Home (attention summary), Tools (text utilities), Setup (guided checklist).
 import './sidebar.css';
 import { loadUiState, onMessage, post, readBootData, saveUiState } from '../shared/bridge.js';
 import { attrs, clockTime, delegate, esc, renderPreserving } from '../shared/dom.js';
@@ -28,7 +27,6 @@ if (boot.initialTab && boot.initialTab !== 'home') ui.tab = boot.initialTab;
 if (boot.initialStep) ui.openStep = boot.initialStep;
 if (!ui.toolCollapsed || typeof ui.toolCollapsed !== 'object') ui.toolCollapsed = {};
 
-// Transient form feedback (not persisted).
 const errors = { repo: '', author: '', jiraSite: '', jiraUser: '', jiraTeam: '', jql: '' };
 const fresh = new Set();
 let editingQuery = null;
@@ -55,12 +53,10 @@ function signedIn() {
 function jiraConnected() {
   const j = status?.jira;
   if (!j) return false;
-  // Keep the connected row (with Reconnect) visible while force re-auth is pending.
   if (j.kind === 'connecting' && jira?.siteUrl) return true;
   return j.kind === 'connected' || j.kind === 'ready' || ((j.kind === 'refreshing' || j.kind === 'error') && !!j.siteUrl);
 }
 
-// ── Shell ─────────────────────────────────────────────────────────────────
 
 const TABS = [
   { id: 'home', label: 'Home', icon: 'home' },
@@ -80,7 +76,6 @@ function tabBar() {
   })}>${esc(tab.label)}${tab.id === 'setup' ? setupBadge : ''}</button>`).join('')}</nav>`;
 }
 
-// ── Home ──────────────────────────────────────────────────────────────────
 
 function statusPill(kind, label, step) {
   const cls = kind === 'ok' ? 'ok' : kind === 'warn' ? 'warn' : 'off';
@@ -193,7 +188,6 @@ function homeTab() {
   </div>`;
 }
 
-// ── Tools ─────────────────────────────────────────────────────────────────
 
 function toolMatches(tool, query) {
   return !query
@@ -209,7 +203,6 @@ function toolRow(tool) {
   </div>`;
 }
 
-/** Build category groups from boot.toolCategories; unknown categories still appear (do not drop tools). */
 function toolGroups(query) {
   const knownIds = new Set(TOOL_CATEGORIES.map((cat) => cat.id));
   const groups = TOOL_CATEGORIES.map((cat) => ({
@@ -260,7 +253,6 @@ function toolsTab() {
   </div>`;
 }
 
-// ── Setup ─────────────────────────────────────────────────────────────────
 
 const STATE_LABELS = {
   done: 'Done',
@@ -578,12 +570,10 @@ function setupTab() {
   </div>`;
 }
 
-// ── Render ────────────────────────────────────────────────────────────────
 
 function render() {
   const body = ui.tab === 'tools' ? toolsTab() : ui.tab === 'setup' ? setupTab() : homeTab();
   renderPreserving(app, `${tabBar()}<main class="tab-panel" role="tabpanel" aria-labelledby="tab-${ui.tab}">${body}</main>`, fresh);
-  // Progress width is set via CSSOM (inline style attributes are blocked by the CSP).
   const bar = app.querySelector('.progress-bar');
   if (bar) bar.style.width = `${bar.getAttribute('data-percent')}%`;
 }
@@ -712,7 +702,6 @@ delegate(app, {
   },
 });
 
-// Enter in a single-line field triggers its form's action.
 app.addEventListener('keydown', (event) => {
   if (event.key !== 'Enter' || event.target.tagName !== 'INPUT') return;
   const action = event.target.getAttribute('data-enter');
@@ -721,7 +710,6 @@ app.addEventListener('keydown', (event) => {
   app.querySelector(`button[data-action="${action}"]`)?.click();
 });
 
-// Arrow keys move between tabs (WAI-ARIA tabs pattern).
 app.addEventListener('keydown', (event) => {
   if (event.target.getAttribute('role') !== 'tab' || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
   const index = TABS.findIndex((tab) => tab.id === ui.tab);

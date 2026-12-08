@@ -1,5 +1,3 @@
-// Small stroke icon set (24×24 viewBox, inherits currentColor). Inline SVG keeps the CSP strict
-// and avoids shipping an icon font.
 
 const PATHS = {
   pr: '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v7"/><path d="M18 15.5V9a3 3 0 0 0-3-3h-4"/><path d="M13 3.5 10.5 6 13 8.5"/>',
@@ -33,7 +31,6 @@ const PATHS = {
   list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
   dashboard: '<rect x="3.5" y="3.5" width="7" height="8" rx="1"/><rect x="13.5" y="3.5" width="7" height="5" rx="1"/><rect x="13.5" y="11.5" width="7" height="9" rx="1"/><rect x="3.5" y="14.5" width="7" height="6" rx="1"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
-  // Tool glyphs
   id: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M7.5 9.5v5M11 9.5v5h1.5a2.5 2.5 0 0 0 0-5z"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
   key: '<circle cx="8" cy="14" r="3.5"/><path d="M11 12.5 20.5 3M16.5 6.5l2.5 2.5M18.5 4.5l2 2"/>',

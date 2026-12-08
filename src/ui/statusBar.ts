@@ -3,7 +3,6 @@ import type { DashboardSession } from '../app/dashboardSession';
 
 const SETTING = 'devMateKit.statusBar.enabled';
 
-/** `$(bell-dot) 3` in the status bar — click opens the dashboard. Hidden until setup is started. */
 export class AttentionStatusBar implements vscode.Disposable {
   private readonly item: vscode.StatusBarItem;
   private readonly disposables: vscode.Disposable[] = [];

@@ -253,7 +253,6 @@ suite('DashboardSession', () => {
     (vscode.workspace as { onDidChangeConfiguration: typeof vscode.workspace.onDidChangeConfiguration }).onDidChangeConfiguration =
       changeEmitter.event;
 
-    // Saturday noon — outside Mon–Fri 09:00–18:00.
     const fixedNow = new originalDate(2026, 10, 21, 12, 0, 0, 0);
     class FakeDate extends originalDate {
       constructor(value?: number | string | Date) {

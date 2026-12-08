@@ -9,10 +9,6 @@ import { routeWebviewCommand } from '../webview/router';
 
 export const SIDEBAR_VIEW_ID = 'devMateKit.sidebar';
 
-/**
- * Activity-bar sidebar: Home (attention summary), Tools (text utilities), Setup (checklist).
- * Rendering lives in `src/ui/webview/sidebar/`; data comes from the shared `DashboardSession`.
- */
 export class SidebarProvider implements vscode.WebviewViewProvider, vscode.Disposable {
   private view: vscode.WebviewView | undefined;
   private pendingTab: SidebarTab | undefined;
@@ -39,7 +35,6 @@ export class SidebarProvider implements vscode.WebviewViewProvider, vscode.Dispo
         initialTab: this.pendingTab ?? 'home',
         initialStep: this.pendingStep ?? null,
         tools: tools.map(({ id, title, description, icon, category, tags }) => ({ id, title, description, icon, category, tags })),
-        // Single source of truth from shared/toolTypes — webview must not hardcode labels/order.
         toolCategories: CATEGORY_ORDER.map((id) => ({ id, label: CATEGORY_LABELS[id] })),
       },
     });
@@ -64,13 +59,11 @@ export class SidebarProvider implements vscode.WebviewViewProvider, vscode.Dispo
     this.updateBadge();
   }
 
-  /** Reveal the sidebar on a given tab (and, for Setup, optionally a specific step). */
   async showTab(tab: SidebarTab, step?: SetupStepId): Promise<void> {
     if (!this.view) {
       this.pendingTab = tab;
       this.pendingStep = step;
     }
-    // Focusing the view also switches the side bar to the DevMate Kit container.
     await vscode.commands.executeCommand(`${SIDEBAR_VIEW_ID}.focus`);
     if (this.view) {
       void this.view.webview.postMessage({ command: 'nav.showTab', tab, step } satisfies HostEvent);

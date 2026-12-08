@@ -10,7 +10,6 @@ const LABELS: Record<HashAlgorithm, string> = {
   sha512: 'SHA-512',
 };
 
-/** Injectable digest for tests (e.g. simulate FIPS rejecting an algorithm). */
 export type DigestFn = (algorithm: HashAlgorithm, input: string) => string;
 
 const defaultDigest: DigestFn = (algorithm, input) =>
@@ -32,14 +31,6 @@ function tryDigest(
   }
 }
 
-/**
- * Hash UTF-8 text with Node crypto. Digests the input exactly as given (including
- * a trailing newline). Empty input is valid. Returns lowercase hex.
- *
- * Single-algorithm failures (e.g. FIPS rejecting MD5) throw with a user-facing
- * message. `all` prints SHA-256, SHA-1, MD5 and SHA-512 one per line, labelled,
- * and marks unavailable algorithms inline.
- */
 export function hashText(
   algorithm: string,
   input: string,

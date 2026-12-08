@@ -1,14 +1,10 @@
-/** Local-time working-hours window for auto-pausing monitoring. */
 
 export type Weekday = 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat';
 
 export interface WorkingHoursConfig {
   enabled: boolean;
-  /** Days of the week when monitoring may run (local time). */
   days: readonly Weekday[];
-  /** Inclusive start, `HH:MM` local. */
   start: string;
-  /** Exclusive end, `HH:MM` local. */
   end: string;
 }
 
@@ -29,7 +25,6 @@ const DAY_INDEX: Record<Weekday, number> = {
 
 const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
-/** Minutes since local midnight, or null if `HH:MM` is invalid. */
 export function parseHhMm(value: string): number | null {
   const match = TIME_RE.exec(value.trim());
   if (!match) return null;
@@ -40,10 +35,6 @@ function isWeekday(value: unknown): value is Weekday {
   return typeof value === 'string' && (WEEKDAYS as readonly string[]).includes(value);
 }
 
-/**
- * Normalize raw settings into a config. Invalid `start`/`end` fall back to defaults.
- * Unknown day entries are dropped; an empty days list keeps the Mon–Fri default.
- */
 export function normalizeWorkingHoursConfig(raw: {
   enabled?: unknown;
   days?: unknown;
@@ -67,11 +58,6 @@ export function normalizeWorkingHoursConfig(raw: {
   };
 }
 
-/**
- * True when monitoring should run under this schedule.
- * Disabled, or an invalid window (`end <= start`), means always on.
- * Active window is half-open: `[start, end)` on a configured weekday (local time).
- */
 export function isWithinWorkingHours(now: Date, config: WorkingHoursConfig): boolean {
   if (!config.enabled) return true;
 
@@ -88,10 +74,6 @@ export function isWithinWorkingHours(now: Date, config: WorkingHoursConfig): boo
   return minutes >= startMinutes && minutes < endMinutes;
 }
 
-/**
- * Milliseconds until the next local transition into or out of the working window.
- * Returns null when the schedule is inactive (disabled / invalid → always on).
- */
 export function msUntilNextWorkingHoursBoundary(now: Date, config: WorkingHoursConfig): number | null {
   if (!config.enabled) return null;
 

@@ -1,4 +1,3 @@
-// Single text tool (Base64, URL, JSON, UUID, timestamp, case). Transforms run in the extension host.
 import './tool.css';
 import { onMessage, post, readBootData } from '../shared/bridge.js';
 import { attrs, delegate, esc } from '../shared/dom.js';
@@ -40,7 +39,6 @@ delegate(app, {
   copy: () => post({ command: 'copy', text: output.value }),
 });
 
-// Ctrl/Cmd+Enter runs the first action.
 input?.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
     event.preventDefault();

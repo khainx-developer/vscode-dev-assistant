@@ -1,14 +1,6 @@
 import type { GitHubFailure, GitHubViewState } from '../../shared/githubTypes';
 import type { JiraFailure, JiraViewState } from '../../shared/jiraTypes';
 
-/**
- * Typed connection lifecycles for the two providers, derived from the controllers' view state.
- * The controllers (and the protected MCP/OAuth stack under them) stay the source of truth —
- * these projections only give the UI one discriminated union to render from.
- *
- * GitHub: unknown → signedOut ⇄ signingIn → signedIn → refreshing → ready | degraded | rateLimited | error
- * Jira:   unknown → disconnected ⇄ connecting → connected → refreshing → ready | error
- */
 export type GitHubConnectionState =
   | { kind: 'unknown' }
   | { kind: 'signedOut' }
@@ -125,10 +117,6 @@ export function isJiraConnected(state: JiraConnectionState): boolean {
     || (state.kind === 'error' && state.siteUrl !== null);
 }
 
-/**
- * Aggregate status for the dashboard. Never blanks the whole UI because one provider failed —
- * a single failing provider is `partialFailure`, and the other provider's data still renders.
- */
 export function deriveDashboardStatus(
   github: GitHubConnectionState,
   jira: JiraConnectionState,
@@ -158,7 +146,6 @@ function summarizeFailures(details: string[]): string {
   return `${unique[0]} (+${unique.length - 1} more)`;
 }
 
-/** Turn the most common technical failures into calm, plain-language copy. */
 export function friendlyFailure(detail: string): string {
   const text = detail.trim();
   if (/rate.?limit/i.test(text)) return 'Rate limit reached — DevMate will retry automatically.';

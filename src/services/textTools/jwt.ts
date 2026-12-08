@@ -43,22 +43,15 @@ function claimLine(name: string, value: unknown, nowMs: number): string | null {
   } else if (name === 'nbf') {
     status = nowMs < atMs ? 'not valid yet' : `active for ${formatDuration(nowMs - atMs)}`;
   } else {
-    // iat
     status = nowMs >= atMs ? `${formatDuration(nowMs - atMs)} ago` : `in ${formatDuration(atMs - nowMs)}`;
   }
   return `${name}: ${iso} (${status})`;
 }
 
-/**
- * Decode a JWT (header + payload). Never verifies the signature and never
- * contacts the network. Strips all whitespace (wrapped terminal pastes), accepts
- * an optional Bearer prefix, and tolerates Base64 padding / standard `+/` alphabet.
- */
 export function decodeJwt(input: string, nowMs: number = Date.now()): string {
-  // Remove every whitespace char first so line-wrapped copies still parse.
   let token = input.replace(/\s+/g, '');
   if (/^Bearer/i.test(token)) {
-    token = token.slice(6); // length of "Bearer"
+    token = token.slice(6);
   }
   if (!token) {
     throw new Error('Paste a JWT to decode.');
@@ -71,7 +64,6 @@ export function decodeJwt(input: string, nowMs: number = Date.now()): string {
 
   const header = parseJsonPart(parts[0], 'header');
   const payload = parseJsonPart(parts[1], 'payload');
-  // parts[2] (signature) may be present or empty — ignored on purpose.
 
   const lines: string[] = [
     'Header',

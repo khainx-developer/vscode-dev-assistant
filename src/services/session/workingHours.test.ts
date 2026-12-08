@@ -9,9 +9,7 @@ import {
   type WorkingHoursConfig,
 } from './workingHours';
 
-/** Local Date for a known weekday (2026-11-16 = Monday). */
 function localAt(dayOffset: number, hours: number, minutes: number, seconds = 0, ms = 0): Date {
-  // 2026-11-16 is a Monday in local time constructors that use local components.
   return new Date(2026, 10, 16 + dayOffset, hours, minutes, seconds, ms);
 }
 
@@ -39,8 +37,8 @@ suite('workingHours', () => {
   });
 
   test('weekend_isOutside', () => {
-    assert.strictEqual(isWithinWorkingHours(localAt(5, 12, 0), enabledMonFri), false); // Saturday
-    assert.strictEqual(isWithinWorkingHours(localAt(6, 12, 0), enabledMonFri), false); // Sunday
+    assert.strictEqual(isWithinWorkingHours(localAt(5, 12, 0), enabledMonFri), false);
+    assert.strictEqual(isWithinWorkingHours(localAt(6, 12, 0), enabledMonFri), false);
   });
 
   test('endLessOrEqualStart_treatedAsInvalid_alwaysOn', () => {
@@ -67,15 +65,14 @@ suite('workingHours', () => {
   });
 
   test('msUntilNextBoundary_fromInsideToEnd', () => {
-    const now = localAt(0, 17, 0, 0, 0); // Monday 17:00 → 18:00
+    const now = localAt(0, 17, 0, 0, 0);
     const ms = msUntilNextWorkingHoursBoundary(now, enabledMonFri);
     assert.strictEqual(ms, 60 * 60 * 1000);
   });
 
   test('msUntilNextBoundary_weekendToMondayStart', () => {
-    const now = localAt(5, 12, 0, 0, 0); // Saturday noon → Monday 09:00
+    const now = localAt(5, 12, 0, 0, 0);
     const ms = msUntilNextWorkingHoursBoundary(now, enabledMonFri);
-    // Sat 12:00 → Mon 09:00 = 1 day 21 hours
     assert.strictEqual(ms, (24 + 21) * 60 * 60 * 1000);
   });
 

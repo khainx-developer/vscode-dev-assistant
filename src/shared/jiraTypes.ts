@@ -36,20 +36,15 @@ export interface JiraSubtask {
   url: string;
 }
 
-/** Jira status category when the issue payload exposes it (`new` | `indeterminate` | `done`). */
 export interface JiraStatusCategory {
   key?: string;
   name?: string;
 }
 
-/** Issue that blocks this ticket via an "is blocked by" / Blocks inward link. */
 export interface JiraBlockedByIssue {
   key: string;
-  /** May be empty when the MCP trims linked-issue fields. */
   summary: string;
-  /** May be empty when the MCP trims linked-issue fields; treat unknown as not done. */
   status: string;
-  /** Prefer this over status name for terminal-state checks when present. */
   statusCategory?: JiraStatusCategory | null;
   url: string;
 }
@@ -58,17 +53,11 @@ export interface JiraTask {
   key: string;
   summary: string;
   status: string;
-  /** Prefer this over status name for terminal-state checks when present. */
   statusCategory?: JiraStatusCategory | null;
   assignee: string | null;
   dueDate: string | null;
   updatedAt?: string;
-  /** Full ticket description (string/markdown/HTML or flattened ADF). Absent when empty. */
   description?: string;
-  /**
-   * Acceptance criteria for the card/AI: custom-field text when provided, else the
-   * `## Acceptance Criteria` section, else the full description. Absent when empty.
-   */
   acceptanceCriteria?: string;
   commentSourceKey?: string;
   comments?: JiraCommentSummary[];
@@ -76,12 +65,7 @@ export interface JiraTask {
   commentState?: JiraCommentState;
   commentFailure?: JiraFailure;
   subtasks?: JiraSubtask[];
-  /** Issues that block this ticket (inward "is blocked by" links). Absent or empty when none. */
   blockedBy?: JiraBlockedByIssue[];
-  /**
-   * True when Jira Flagged / Impediment (`customfield_10021`) is a non-empty array.
-   * Absent or false when missing, null, empty, or malformed.
-   */
   flagged?: boolean;
   url: string;
   prLink: JiraPrLinkState;

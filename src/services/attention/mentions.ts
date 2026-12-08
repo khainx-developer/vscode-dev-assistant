@@ -8,7 +8,6 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** `@login` on a word boundary; case-insensitive. Rejects `@loginx` and `a@login.com`. */
 function mentionsGithubLogin(text: string, githubLogin: string): boolean {
   const login = githubLogin.trim();
   if (!login) return false;
@@ -16,10 +15,6 @@ function mentionsGithubLogin(text: string, githubLogin: string): boolean {
   return pattern.test(text);
 }
 
-/**
- * Prefer accountId when it appears in the text (e.g. `[~accountid:…]`).
- * Otherwise match `@Display Name` by display name only.
- */
 function mentionsJiraUser(
   text: string,
   jiraAccountId: string | null | undefined,
@@ -39,7 +34,6 @@ function mentionsJiraUser(
   return pattern.test(text);
 }
 
-/** True when `text` mentions the user via GitHub login and/or Jira account id / display name. */
 export function mentionsUser(text: string, identities: MentionIdentities): boolean {
   if (typeof text !== 'string' || !text) {
     return false;

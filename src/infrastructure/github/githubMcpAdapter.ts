@@ -41,7 +41,6 @@ type ListedPullRequest = {
   requested_reviewers?: RestUser[];
 };
 
-/** `pull_request_read`/`get` returns the full PR; we need mergeable and head.ref/sha for Jira linking and analysis. */
 type PullRequestDetail = {
   mergeable: boolean | null;
   head?: { ref?: string | null; sha?: string | null } | string | null;
@@ -88,7 +87,6 @@ type PullRequestComment = {
   path?: string;
   line?: number | null;
 };
-/** `pull_request_read`/`get_review_comments` returns threaded GraphQL-shaped review comments (not a bare array). */
 type MinimalReviewComment = {
   body?: string;
   path?: string;
@@ -133,10 +131,6 @@ type CheckRun = {
   html_url?: string | null;
   output?: { title?: string | null; summary?: string | null; text?: string | null } | null;
 };
-// GitHub's real "list check runs for a ref" REST endpoint returns `{total_count, check_runs:
-// [...]}`, not a bare array — confirmed live ("checkRuns.some is not a function"), unlike
-// list_pull_requests/get_reviews/get_comments (bare arrays). get_review_comments is different
-// again: `{ review_threads, totalCount, pageInfo }` with cursor pagination via `after`.
 type CheckRunsResponse = CheckRun[] | { check_runs?: CheckRun[] };
 
 const pullRequestDetailsCache = new Map<string, CachedPullRequestDetails>();
@@ -189,18 +183,7 @@ function getLabelName(label: { name?: string } | string | null): string | undefi
 
 const KNOWN_ERROR_CATEGORIES: McpToolError['category'][] = ['auth-expired', 'rate-limited', 'invalid-entry', 'network'];
 
-// src/github/errorClassifier.ts (untouched by this story) inspects a legacy {status, message,
-// response.headers} shape, not a raw McpToolError — translate at this module's boundary so that
-// classifier never has to change. NOTE: rate-limited maps to HTTP 403 + an
-// x-ratelimit-remaining: '0' header (what ErrorClassifier.classify actually checks for), not 429
-// — confirmed by reading errorClassifier.ts directly; 429 would silently misclassify as
-// 'network' there (see DecisionLog.md's TASK-017 entry).
 function toLegacyThrownShape(error: McpToolError): { status: number; message: string; response?: { headers: Record<string, string> } } {
-  // `error` is usually an already-classified McpToolError, but a bug in our own adapter code
-  // (e.g. parsing an unexpected MCP response shape) throws a plain Error/TypeError instead,
-  // which has no `.category`/`.detail` — used to silently become `message: undefined` here and
-  // "Unknown error" in the UI, the same blank-reason failure class already fixed for Jira (see
-  // DecisionLog.md in stories/jira-configuration-sync). Fall back to the error's own message.
   if (typeof error?.category !== 'string' || !KNOWN_ERROR_CATEGORIES.includes(error.category)) {
     return { status: 0, message: (error as unknown as Error)?.message || 'Unknown error' };
   }
@@ -324,11 +307,6 @@ async function connectGitHubWithSession(
   }
 }
 
-// Every GitHub MCP tool result is the SDK's raw CallToolResult shape
-// (`{ content: [{ type: 'text', text: '<json>' }] }`), not the already-parsed payload — same
-// issue found and fixed for the Atlassian adapter (DecisionLog.md). Unlike Atlassian's tools,
-// GitHub's `text` is the bare JSON payload (no extra `data` wrapper) — confirmed live via the
-// diagnostic fetch logging (`"text":"[{\"number\":1201,...`).
 function parseToolResultText<T>(result: unknown): T {
   const toolResult = result as { isError?: boolean; content?: Array<{ type?: string; text?: string }> };
   const content = toolResult?.content;
@@ -461,7 +439,6 @@ function mapPullRequest(
     repoKey,
     number: entry.number,
     title: entry.title,
-    // Prefer list payload; fall back to pull_request_read/get — some MCP list shapes omit head.ref.
     headRef: extractHeadRef(entry) ?? extractHeadRef(detail),
     headSha: extractHeadSha(entry) ?? extractHeadSha(detail) ?? null,
     url: entry.html_url,
@@ -653,11 +630,6 @@ export const GithubMcpAdapter = {
   },
 
   async getRateLimitStatus(connectionService: McpConnectionService, session: GitHubSession): Promise<RateLimitStatus> {
-    // No read-only rate-limit/quota tool is documented for the official GitHub MCP server
-    // (confirmed best-effort via its public README, not a live `tools/list` call — see
-    // DecisionLog.md). Matches GitHubViewController's existing behavior of inferring rate
-    // limits from a fetch failure's `resetAt`, never from this method (TASK-017 must not add a
-    // new caller).
     void connectionService;
     void session;
     return { remaining: Infinity, resetAt: new Date(0).toISOString() };
@@ -703,7 +675,6 @@ function mapReviewComment(
   const htmlUrl = comment.html_url ?? '';
   const path = comment.path ?? thread.path;
   const line = comment.line !== undefined ? comment.line : thread.line;
-  // Review-thread comments have no numeric id in the MCP minimal shape — use the permalink, or a stable composite.
   const id = htmlUrl
     || `review:${author}:${createdAt}:${path ?? ''}:${body.slice(0, 64)}`;
   const mapped: PullRequestComment = {
@@ -728,7 +699,6 @@ function flattenReviewThreadsPage(payload: ReviewThreadsPage | PullRequestCommen
   hasNextPage: boolean;
   endCursor: string | undefined;
 } {
-  // Tests and older stubs may return []; treat as empty threads (not conversation comments).
   if (Array.isArray(payload)) {
     return { comments: [], unresolvedThreadCount: 0, hasNextPage: false, endCursor: undefined };
   }
@@ -778,7 +748,6 @@ async function fetchReviewComments(
     const page = flattenReviewThreadsPage(payload);
     comments.push(...page.comments);
     unresolvedThreadCount += page.unresolvedThreadCount;
-    // Stop when pagination claims another page but the cursor does not advance (avoids infinite loops).
     if (!page.hasNextPage || !page.endCursor || page.endCursor === after) {
       return { comments, unresolvedThreadCount };
     }
@@ -786,7 +755,6 @@ async function fetchReviewComments(
   }
 }
 
-/** Conversation (`get_comments`) + inline/review (`get_review_comments`), same pipeline for attention. */
 async function fetchAllPullRequestComments(
   connectionService: McpConnectionService,
   repo: MonitoredRepo,

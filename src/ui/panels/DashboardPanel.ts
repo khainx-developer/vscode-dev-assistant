@@ -4,10 +4,6 @@ import type { HostEvent, WebviewCommand } from '../../shared/messages';
 import { renderWebviewHtml, webviewAssetRoot } from '../webview/html';
 import { routeWebviewCommand } from '../webview/router';
 
-/**
- * The full "Daily Tasks" dashboard in the editor area. Rendering lives in
- * `src/ui/webview/dashboard/`; data comes from the shared `DashboardSession`.
- */
 export class DashboardPanel {
   private static instance: DashboardPanel | undefined;
 
@@ -27,7 +23,6 @@ export class DashboardPanel {
     DashboardPanel.instance = new DashboardPanel(panel, extensionUri, session);
   }
 
-  /** True when the dashboard is the active editor tab (used to skip redundant toasts). */
   static isFocused(): boolean {
     const panel = DashboardPanel.instance?.panel;
     return !!panel && panel.visible && panel.active && vscode.window.state.focused;

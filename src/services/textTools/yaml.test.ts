@@ -40,7 +40,6 @@ suite('jsonToYaml', () => {
       multi: 'line1\nline2',
     });
     const yaml = jsonToYaml(json);
-    // Values (and ambiguous keys like yes) must be quoted / block-styled.
     assert.ok(/'yes'|"yes"/.test(yaml));
     assert.ok(/'123'|"123"/.test(yaml));
     assert.ok(/'null'|"null"/.test(yaml));

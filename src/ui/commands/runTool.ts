@@ -80,7 +80,6 @@ async function runSelectedTool(editor: vscode.TextEditor | undefined): Promise<v
     return;
   }
 
-  // Text-output tools: replace a non-empty selection; otherwise copy.
   if (editor && selection && !selection.isEmpty) {
     await insertAtCursor(editor, output);
     return;
