@@ -12,7 +12,7 @@ class FakeChild extends EventEmitter {
   stdout = new EventEmitter();
   stderr = new EventEmitter();
   stdin = {
-    end: (data?: string, _encoding?: string) => {
+    end: (data?: string) => {
       this.stdinData = data ?? '';
     },
   };

@@ -9,7 +9,6 @@ import {
   UnauthorizedError,
 } from './connectionService';
 import { createOAuthClientProvider } from './oauthClientProvider';
-import type { McpServerId } from '../../shared/mcpTypes';
 
 const REPO_ROOT = path.join(__dirname, '..', '..', '..');
 
@@ -87,7 +86,7 @@ suite('McpConnectionService', () => {
     const service = new McpConnectionService(
       makeContext(),
       makeNeverConnectedClientPair({ requiresAuthOnce: false }),
-      (_serverId: McpServerId) => Promise.resolve(makeFakeProvider(redirectCalls)),
+      () => Promise.resolve(makeFakeProvider(redirectCalls)),
     );
 
     assert.strictEqual(service.isConnected('atlassian'), false);
@@ -102,7 +101,7 @@ suite('McpConnectionService', () => {
     const service = new McpConnectionService(
       makeContext(),
       makeNeverConnectedClientPair({ requiresAuthOnce: true }),
-      (_serverId: McpServerId) => Promise.resolve(makeFakeProvider(redirectCalls)),
+      () => Promise.resolve(makeFakeProvider(redirectCalls)),
     );
 
     await Promise.all([service.connect('github'), service.connect('github')]);
@@ -124,7 +123,7 @@ suite('McpConnectionService', () => {
     const service = new McpConnectionService(
       makeContext(),
       failingFactory,
-      (_serverId: McpServerId) => Promise.resolve(makeFakeProvider(redirectCalls)),
+      () => Promise.resolve(makeFakeProvider(redirectCalls)),
     );
 
     await assert.rejects(
@@ -143,7 +142,7 @@ suite('McpConnectionService', () => {
     const service = new McpConnectionService(
       context,
       makeNeverConnectedClientPair({ requiresAuthOnce: false }),
-      (_serverId: McpServerId) => Promise.resolve(makeFakeProvider(redirectCalls)),
+      () => Promise.resolve(makeFakeProvider(redirectCalls)),
     );
 
     await service.connect('atlassian');
@@ -164,7 +163,7 @@ suite('McpConnectionService', () => {
     const service = new McpConnectionService(
       makeContext(),
       factory,
-      (_serverId: McpServerId) => Promise.resolve(makeFakeProvider(redirectCalls)),
+      () => Promise.resolve(makeFakeProvider(redirectCalls)),
     );
 
     assert.strictEqual(service.isConnected('github'), false);
@@ -191,7 +190,7 @@ suite('McpConnectionService', () => {
     const service = new McpConnectionService(
       makeContext(),
       rejectingFactory,
-      (_serverId: McpServerId) => Promise.resolve(makeFakeProvider(redirectCalls)),
+      () => Promise.resolve(makeFakeProvider(redirectCalls)),
     );
 
     await assert.rejects(
@@ -212,7 +211,7 @@ suite('McpConnectionService', () => {
     const service = new McpConnectionService(
       makeContext(),
       makeNeverConnectedClientPair({ requiresAuthOnce: false }),
-      (_serverId: McpServerId) => {
+      () => {
         providerFactoryCalls += 1;
         return Promise.resolve(makeFakeProvider(redirectCalls));
       },
@@ -234,7 +233,7 @@ suite('McpConnectionService', () => {
     const service = new McpConnectionService(
       context,
       makeNeverConnectedClientPair({ requiresAuthOnce: false }),
-      (_serverId: McpServerId) => {
+      () => {
         providerFactoryCalls += 1;
         return Promise.resolve(makeFakeProvider(redirectCalls));
       },
@@ -261,7 +260,7 @@ suite('McpConnectionService', () => {
     const service = new McpConnectionService(
       makeContext(),
       makeNeverConnectedClientPair({ requiresAuthOnce: false }),
-      (_serverId: McpServerId) => {
+      () => {
         providerFactoryCalls += 1;
         return Promise.resolve(makeFakeProvider(redirectCalls));
       },
