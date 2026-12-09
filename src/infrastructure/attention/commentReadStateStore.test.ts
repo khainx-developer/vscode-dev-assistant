@@ -22,7 +22,7 @@ function createFakeContext(initialValue?: unknown): {
       storedValue = value;
       writes.push({ key, value });
     },
-    setKeysForSync: (_keys: readonly string[]): void => undefined,
+    setKeysForSync: (): void => undefined,
     keys: (): string[] => [],
   };
 

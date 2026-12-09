@@ -19,7 +19,7 @@ function createFakeContext(): { context: vscode.ExtensionContext; getStoredValue
     async update(_key: string, value: unknown): Promise<void> {
       storedValue = value;
     },
-    setKeysForSync: (_keys: readonly string[]): void => undefined,
+    setKeysForSync: (): void => undefined,
     keys: (): string[] => [],
   };
 
