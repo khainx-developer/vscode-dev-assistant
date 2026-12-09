@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Compile, lint, test and bundle size
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type-check
+        run: npm run compile
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Webview DOM tests
+        run: npm run test:webview
+
+      - name: Build bundles
+        run: npm run build
+
+      - name: Webview bundle size gate
+        run: npm run size:webview
+
+      - name: Install virtual display for VS Code tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libnss3 libatk-bridge2.0-0 libgtk-3-0 libgbm1 libasound2t64
+
+      - name: Extension unit tests
+        run: xvfb-run -a npm test
