@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.5.1 — 2026-12-08
+## Unreleased
+
+### New
+- **Version label** — the installed DevMate Kit version is shown in small text in the corner of the Daily Tasks dashboard and at the bottom of the Setup tab.
 
 ### Improved
 - **Webview UI** — the sidebar, Daily Tasks dashboard, and developer tool panels are rebuilt on a component-based UI (Preact + TypeScript). Layout, actions, and settings match 0.5.0; background refreshes and the status clock are less likely to reset scroll position, open cards, snooze menus, or half-filled Setup fields.

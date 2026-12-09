@@ -17,6 +17,8 @@ import { Welcome } from './components/Welcome';
 import { Tiles } from './components/Tiles';
 import { HeroSection } from './components/HeroSection';
 import { EverythingElse } from './components/EverythingElse';
+import { AppVersion } from '../components/AppVersion';
+import { readAppVersion } from '../runtime/appVersion';
 import type { DashboardAction, DashboardState, DashboardUiAction } from './state';
 
 export interface DashboardAppProps {
@@ -142,6 +144,7 @@ export function DashboardApp({ store, bridge }: DashboardAppProps) {
         onStandup={sectionProps.onStandup}
       />
       {body}
+      <AppVersion version={readAppVersion()} />
     </BridgeContext.Provider>
   );
 }

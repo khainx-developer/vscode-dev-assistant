@@ -59,6 +59,8 @@ input:focus, textarea:focus, select:focus { outline: 1px solid var(--dm-focus); 
 label.field-label { display: block; font-size: 0.85em; color: var(--dm-muted); margin: 10px 0 3px; }
 .field-row { display: flex; gap: 6px; align-items: flex-start; }
 .field-row > input, .field-row > textarea { flex: 1; }
+.app-version { font-size: 11px; color: var(--vscode-descriptionForeground); opacity: 0.8; text-align: right; pointer-events: none; user-select: none; }
+
 .field-help { font-size: 0.85em; color: var(--dm-muted); margin: 4px 0 0; }
 .field-error { font-size: 0.85em; color: var(--vscode-errorForeground); margin: 4px 0 0; }
 .field-ok { font-size: 0.85em; color: var(--dm-muted); margin: 4px 0 0; }

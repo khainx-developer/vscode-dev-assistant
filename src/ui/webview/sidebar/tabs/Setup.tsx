@@ -1,7 +1,9 @@
 import type { ComponentType } from 'preact';
 import type { SetupStepId } from '../../../../services/session/setupStatus';
 import { useBridge } from '../../runtime/BridgeContext';
+import { AppVersion } from '../../components/AppVersion';
 import { Icon } from '../../components/Icon';
+import { readAppVersion } from '../../runtime/appVersion';
 import { ProgressBar } from '../../components/ProgressBar';
 import { SkeletonList } from '../../components/Skeleton';
 import { AiStep } from '../setup/AiStep';
@@ -200,6 +202,7 @@ export function SetupTab({ state, dispatchUi }: SetupTabProps) {
           All DevMate Kit settings
         </button>
       </div>
+      <AppVersion version={readAppVersion()} />
     </div>
   );
 }
