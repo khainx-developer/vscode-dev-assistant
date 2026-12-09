@@ -3,6 +3,8 @@ import { getNonce } from './nonce';
 
 export type WebviewBundle = 'dashboard' | 'sidebar' | 'tool';
 
+const EXTENSION_ID = 'khainx-developer.devmate-kit';
+
 export function webviewAssetRoot(extensionUri: vscode.Uri): vscode.Uri {
   return vscode.Uri.joinPath(extensionUri, 'dist', 'webview');
 }
@@ -24,6 +26,7 @@ export function renderWebviewHtml(
     `script-src 'nonce-${nonce}'`,
   ].join('; ');
   const boot = options.bootData === undefined ? '' : `<script type="application/json" id="boot-data">${escapeJsonForHtml(options.bootData)}</script>`;
+  const version = vscode.extensions.getExtension(EXTENSION_ID)?.packageJSON?.version ?? '';
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -35,7 +38,7 @@ export function renderWebviewHtml(
   <link rel="stylesheet" href="${styleUri}" />
 </head>
 <body>
-  <div id="app" aria-live="polite"></div>
+  <div id="app" aria-live="polite" data-app-version="${escapeHtml(String(version))}"></div>
   ${boot}
   <script nonce="${nonce}" src="${scriptUri}"></script>
 </body>

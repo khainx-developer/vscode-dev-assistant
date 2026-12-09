@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### New
+- **Version label** — the installed DevMate Kit version is shown in small text in the corner of the Daily Tasks dashboard and at the bottom of the Setup tab.
+
 ## 0.5.1 — 2026-12-08
 
 ### Improved
