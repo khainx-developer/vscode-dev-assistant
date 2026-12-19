@@ -1,5 +1,11 @@
 # Contributing
 
+Thanks for helping. The project is small, so a short issue before a large change saves time.
+
+## Report a bug or ask for a feature
+
+Open a [GitHub issue](https://github.com/khainx-developer/vscode-dev-assistant/issues) and pick a template. For a bug, give the DevMate Kit and VS Code versions, your OS, the steps and the output. Remove tokens, private repository names and ticket contents first. Security problems do not go in issues: see [SECURITY.md](SECURITY.md).
+
 ## Project layout
 
 The code is organized by layer, so a reviewer can tell at a glance whether a change touches
@@ -133,3 +139,41 @@ npx vsce publish
 ```
 
 Bump `version` in `package.json` before publishing a new release, and add an entry to `CHANGELOG.md`.
+
+## Send a pull request
+
+1. Branch from `main`. Keep the change small and on one topic.
+2. Write or extend a test next to the code (`*.test.ts`, or `*.dom.test.tsx` for webview components).
+3. Run `npm run compile`, `npm run lint`, `npx tsc -p ./ && npm test` and, for webview changes, `npm run test:webview` and `npm run size:webview`. Do not skip or delete a test to get green.
+4. Add a `CHANGELOG.md` entry for any user-visible change.
+5. Search your diff for real names, tokens, URLs and ticket contents. Examples and tests use placeholders only.
+6. Open the PR and fill in the template. CI runs the same checks.
+
+Commit messages are imperative sentences ending in a period, for example `Add snooze for Jira tickets.`
+
+## Conventions
+
+The full rules are in [CLAUDE.md](CLAUDE.md). The ones people trip on:
+
+- Do not touch the protected auth files (see above) as part of other work.
+- `services/*` stays free of `vscode` imports.
+- No code comments in source files; make names and structure carry the meaning.
+- AI features are opt-in and DevMate never stores model API keys or picks a model by default.
+- No new dependencies unless a maintainer agreed to them in an issue.
+
+## AI-assisted contributions
+
+Using an AI tool to write code or text is fine. You remain responsible for every line you submit.
+
+- Say in the PR description that AI helped, and which tool, in one line.
+- Read, run and understand the change before you open the PR. Do not submit output you could not explain in review.
+- The same rules in [CLAUDE.md](CLAUDE.md) apply to AI agents and to people.
+- Do not paste tokens, private code or real project names into an AI tool or into the PR.
+
+## Code of conduct
+
+Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+By contributing you agree that your work is released under the [MIT License](LICENSE).
