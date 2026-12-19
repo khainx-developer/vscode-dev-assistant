@@ -1,0 +1,1 @@
+Follow [CLAUDE.md](../CLAUDE.md) and [CONTRIBUTING.md](../CONTRIBUTING.md) at the repo root. They hold the commands, the layer rules, the protected auth files and the no-comments rule. Do not duplicate their rules here.

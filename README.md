@@ -1,5 +1,7 @@
 # DevMate Kit
 
+[![ci](https://github.com/khainx-developer/vscode-dev-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/khainx-developer/vscode-dev-assistant/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Your daily work radar and developer tools.** DevMate Kit shows the GitHub pull requests and Jira tickets that need *your* attention — right inside VS Code — and can analyze each one — what is going on, what to do, with links and copy-ready prompts — or write a standup update, using the AI models your editor already has.
 
 > Open the dashboard. See what needs you — and what to do next.
@@ -132,4 +134,8 @@ Install **DevMate Kit** from the [VS Code Marketplace](https://marketplace.visua
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for building from source, project layout, and publishing.
+Bug reports and feature requests go in [GitHub issues](https://github.com/khainx-developer/vscode-dev-assistant/issues) (templates are provided). Pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has the steps, project layout and publishing; [CLAUDE.md](CLAUDE.md) has the rules for AI assistants and contributors. Report security problems as described in [SECURITY.md](SECURITY.md). Participation follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+[MIT](LICENSE).
